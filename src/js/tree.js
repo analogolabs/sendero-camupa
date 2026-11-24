@@ -213,6 +213,7 @@ const Tree = (() => {
     soilLayer(ctx, W, H, tree, st);
     ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.globalAlpha = .8;
     ctx.beginPath(); ctx.moveTo(0, gy); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, gy + Math.sin(x * .07) * .8); ctx.stroke(); ctx.globalAlpha = 1;
+    if (st.ghost) st.ghost(ctx);
     const anc = drawTree(ctx, tree, P, st);
     human(ctx, st.hx, gy, st.ppm, 1 - .85 * st.pa);
     // regla de alturas
@@ -241,6 +242,19 @@ const Tree = (() => {
       this.W = r.width; this.H = r.height; this.c.width = Math.max(1, r.width * d); this.c.height = Math.max(1, r.height * d);
       this.ctx.setTransform(d, 0, 0, d, 0, 0); this.lnppm = null; this.bxf = null; this.request();
     }
+    /* Silueta fantasma del adulto («esto será»): se pinta una sola vez como mancha de tinta en un lienzo aparte y
+       se estampa con opacidad (~12 %) que se desvanece al salir de «Hoy». Escala fija al adulto: no depende del zoom. */
+    ghostAlpha() { return this.reduce ? 0 : .12 * (1 - smooth(clamp(this.f))); }
+    ghostPaint(gy, bx) {
+      const { W, H } = this, d = Math.min(devicePixelRatio || 1, 2), key = [W, H, gy, INK, TOP, d].join('|');
+      if (this.gk === key) return this.gc;
+      const M = Math.min((gy - TOP - 6) / 1.02, W * .94 / Math.max(this.tree.width, .3));
+      const c = this.gc || (this.gc = document.createElement('canvas')); c.width = Math.max(1, W * d); c.height = Math.max(1, H * d);
+      const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+      drawTree(g, this.tree, this.P, { h: 1, q: 1, ppm: M, bx: W / 2, gy });
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, c.width, c.height);
+      this.gk = key; return c;
+    }
     state() {
       const E = this.e.etapas, n = E.length, i = Math.min(Math.floor(this.f), n - 2), te = smooth(clamp(this.f - i));
       return { h: Math.exp(lerp(Math.log(E[i].altura), Math.log(E[i + 1].altura), te)), anios: lerp(E[i].anios, E[i + 1].anios, te), q: (i + te) / (n - 1) };
@@ -264,7 +278,9 @@ const Tree = (() => {
       this.e.etapas.forEach((et, i) => (et.marcas || []).forEach(m => { const al = clamp(1.25 - Math.abs(this.f - i) * 2.6) * (1 - pa); if (al > 0) marks.push({ ...m, alpha: al }); }));
       const zone = desk ? [W * .36, W * .72] : [44, W - 12];
       this.ctx.clearRect(0, 0, W, H);
-      scene(this.ctx, W, H, this.tree, this.P, { ...s, ppm, bx, hx, gy, desk, zone, pa }, marks);
+      const ga = this.ghostAlpha(), me = this;
+      const ghost = ga > .004 ? ctx => { const c = me.ghostPaint(gy, bx); ctx.save(); ctx.globalAlpha = ga; ctx.drawImage(c, (bx - W / 2), 0, W, H); ctx.restore(); } : null;
+      scene(this.ctx, W, H, this.tree, this.P, { ...s, ppm, bx, hx, gy, desk, zone, pa, ghost }, marks);
       // rectángulo para la lámina: arriba a casi todo el ancho en móvil; a la derecha en escritorio
       if (this.onPlate) {
         const ar = 320 / 220;
