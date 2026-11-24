@@ -31,18 +31,32 @@ function chrome() {
   $nav.innerHTML = RUTAS.map(([r, ico], i) => `<a href="${url(r)}" data-link data-r="${r}">${ic(ICONS[ico])}${T.nav[i]}</a>`).join('');
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lang));
   document.querySelector('.skip').textContent = T.skip;
-  netState(); marcarNav();
+  netOn == null ? netState() : pintarRed(netOn); marcarNav();
 }
 function marcarNav() {
   const { seg } = parse();
   const activa = seg[0] === 'e' ? 'catalogo' : (seg[0] || '');
   $nav.querySelectorAll('a').forEach(a => a.dataset.r === activa ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
-function netState() {
-  const on = navigator.onLine, T = S.T;
-  $net.dataset.s = on ? 'ok' : 'sin'; $net.innerHTML = `${netIcon(on)}<span>${on ? T.online : T.offline}</span>`;
+/* Estado de red. navigator.onLine solo dice «no hay interfaz»: con la cáscara servida por el service worker
+   no basta, así que si dice «en línea» se confirma con un HEAD ligero (no pasa por el SW, no usa caché) y
+   tolerante a fallo (tiempo límite de 8 s, compatible con navegadores sin AbortSignal.timeout). Se repite al
+   cargar, al volver a la pestaña, ante online/offline y por temporizador (20 s sin señal, 60 s con señal, solo
+   con la pestaña visible); nunca más de una petición a la vez. */
+let netSeq = 0, netBusy = false, netTimer = 0, netOn = null;
+function pintarRed(on) { netOn = on; const T = S.T; $net.dataset.s = on ? 'ok' : 'sin'; $net.innerHTML = `${netIcon(on)}<span>${on ? T.online : T.offline}</span>`; }
+async function netState() {
+  clearTimeout(netTimer); const n = ++netSeq;
+  if (!navigator.onLine) pintarRed(false);
+  else if (!netBusy) {
+    netBusy = true; let on = true; const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+    try { await fetch(url('manifest.webmanifest'), { method: 'HEAD', cache: 'no-store', signal: ac.signal }); } catch { on = false; }
+    clearTimeout(t); netBusy = false; if (n === netSeq) pintarRed(on);
+  } else if (netOn == null) pintarRed(true);
+  clearTimeout(netTimer); netTimer = setTimeout(() => { if (!document.hidden) netState(); }, netOn === false ? 20000 : 60000);
 }
 addEventListener('online', netState); addEventListener('offline', netState);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) netState(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); inst.evento = e; });
 document.getElementById('lang').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (b) ctx.cambiarIdioma(b.dataset.l); });
 
