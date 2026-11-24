@@ -217,8 +217,9 @@ body.has-player .listen{display:none}
 .slide.intro h1{font-size:clamp(2.6rem,12vw,4.2rem);line-height:.9;font-weight:820;letter-spacing:-.025em;font-variation-settings:"opsz" 144,"SOFT" 30,"WONK" 1;opacity:clamp(0,calc(var(--a)*1.8 - .1),1);translate:0 calc((1 - var(--a))*14px);text-shadow:0 0 10px var(--papel)}
 .slide.intro .cient{font-size:var(--t-s);color:var(--tierra)}
 .slide.intro .frase{font-size:var(--t-m);line-height:1.25;font-style:italic;font-variation-settings:"opsz" 36;opacity:clamp(0,calc(var(--a)*1.8 - .3),1)}
-.slide.intro .acciones{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:6px;opacity:clamp(0,calc(var(--a)*1.8 - .5),1)}
-.slide.intro .acciones .btn{min-height:50px;padding:0 18px;font-size:.95rem}
+.slide.intro .acciones{display:flex;gap:var(--s2);flex-wrap:nowrap;margin-top:6px;opacity:clamp(0,calc(var(--a)*1.8 - .5),1)}
+.slide.intro .acciones .btn{min-height:50px;padding:0 14px;gap:8px;font-size:.95rem;white-space:nowrap}
+@media (max-width:420px){.slide.intro .js-dur{display:none}.slide.intro h1{font-size:clamp(2.4rem,11vw,3.4rem)}}
 .slide.intro .eyebrow{opacity:clamp(0,calc(var(--a)*2),1)}
 .plateov{position:absolute;z-index:4;margin:0;opacity:0;visibility:hidden;pointer-events:none;transform-origin:50% 60%;padding:8px 8px 2px;background:#F3EBDA;color:#1F1A14;border:1.5px solid #1F1A14;box-shadow:0 10px 0 -6px rgba(31,26,20,.18);--fs:10px}
 .plateov svg{position:relative;width:100%;height:auto}

@@ -244,11 +244,12 @@ const Tree = (() => {
     }
     /* Silueta fantasma del adulto («esto será»): se pinta una sola vez como mancha de tinta en un lienzo aparte y
        se estampa con opacidad (~12 %) que se desvanece al salir de «Hoy». Escala fija al adulto: no depende del zoom. */
-    ghostAlpha() { return this.reduce ? 0 : .12 * (1 - smooth(clamp(this.f))); }
+    ghostAlpha() { return this.reduce ? 0 : (this.W < 500 ? .085 : .12) * (1 - smooth(clamp(this.f))); }
     ghostPaint(gy, bx) {
       const { W, H } = this, d = Math.min(devicePixelRatio || 1, 2), key = [W, H, gy, INK, TOP, d, Math.round(bx)].join('|');
       if (this.gk === key) return this.gc;
-      const M = Math.min((gy - TOP - 6) / 1.02, Math.min(bx, W - bx) * 1.9 / Math.max(this.tree.width, .3));
+      const libre = Math.max(80, Math.min(bx, W - bx) * 2 - (this.split ? 40 : 110));   // sin invadir regla (izq.) ni riel (der.)
+      const M = Math.min((gy - TOP - 6) / 1.02, libre / Math.max(this.tree.width, .3));
       const c = this.gc || (this.gc = document.createElement('canvas')); c.width = Math.max(1, W * d); c.height = Math.max(1, H * d);
       const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
       drawTree(g, this.tree, this.P, { h: 1, q: 1, ppm: M, bx, gy });
@@ -262,7 +263,7 @@ const Tree = (() => {
     draw() {
       const { W, H } = this, s = this.state(), desk = W >= 800 && !this.split, pa = this.pa;
       TOP = this.split ? 96 : 66;
-      const gy = desk ? H * .8 : this.split ? H - Math.min(120, H * .17) : H - Math.min(300, H * .42);
+      const gy = desk ? H * .8 : this.split ? H - Math.min(120, H * .17) : H - Math.min(Math.max(H * .42, 250), 300, H - 190);   // reserva para el texto: mínimo 250 px aunque el teléfono sea bajo
       // en escritorio el árbol se corre a la izquierda para dejar sitio a la lámina; en móvil la lámina usa el espacio libre
       const bxT = desk ? .62 - .1 * pa : .5, wf = desk ? .3 - .07 * pa : .6;
       this.bxf = this.bxf == null || this.reduce ? bxT : this.bxf + (bxT - this.bxf) * .2;
@@ -276,7 +277,7 @@ const Tree = (() => {
       const hx = desk ? bx + ppm * (.9 + this.P.w0 * s.h) : 92 + .22 * ppm;
       const marks = [];
       this.e.etapas.forEach((et, i) => (et.marcas || []).forEach(m => { const al = clamp(1.25 - Math.abs(this.f - i) * 2.6) * (1 - pa); if (al > 0) marks.push({ ...m, alpha: al }); }));
-      const zone = desk ? [W * .36, W * .72] : [44, W - 12];
+      const zone = desk ? [W * .36, W * .72] : [44, W - (this.split ? 12 : 60)];   // en móvil el riel de edad ocupa el borde derecho
       this.ctx.clearRect(0, 0, W, H);
       const ga = this.ghostAlpha(), me = this;
       const ghost = ga > .004 ? ctx => { const c = me.ghostPaint(gy, bx); ctx.save(); ctx.globalAlpha = ga; ctx.drawImage(c, 0, 0, W, H); ctx.restore(); } : null;
