@@ -2,9 +2,15 @@
 
 ## Ahora
 - [ ] Probar la ficha en teléfono real (Android gama baja, a pleno sol) y anotar fallos de legibilidad y gestos.
-- [ ] Silueta fantasma del adulto en «Hoy» (UX §3.1) y marcas tocables sobre la ilustración.
-- [ ] Reproducir «Sin señal» al recargar sin red de forma fiable (hoy depende de navigator.onLine).
-- [ ] Contrato de ilustraciones sin 404 en consola: `ilus/manifest.json` en lugar de probar imágenes una a una.
+- [x] Silueta fantasma del adulto en «Hoy» (UX §3.1): hecha (tinta ~12 %, se desvanece al pasar a la etapa 2; sin escena en movimiento reducido).
+- [ ] Marcas tocables sobre la ilustración.
+- [x] «Sin señal» fiable: sondeo HEAD ligero (carga, volver a la pestaña, online/offline, 20 s sin señal / 60 s con señal). Prueba funcional ya sin fallos. Pendiente: confirmar en teléfono real con modo avión.
+- [x] Contrato de ilustraciones: `ilus/manifest.json` (hoy `{}`), `check` lo valida, prueba funcional vigila /ilus/.
+- [ ] Las `.webp` listadas en el manifiesto no entran al precaché ni al «paquete completo» (solo audio): decidir/implementar antes de recibir ilustraciones, o no funcionarán sin señal.
+
+## Descubierto
+- Con la silueta fantasma, la copa adulta ocupa casi toda la escena en móvil; si en el teléfono real estorba a la legibilidad de marcas, bajar opacidad en `ghostAlpha()` (tree.js).
+- El sondeo de red deja un error de consola (ERR_INTERNET_DISCONNECTED) cada 20 s sin señal; inevitable con fetch, la prueba lo ignora solo en la ventana offline.
 
 ## Siguiente
 - [ ] Sincronía opcional audio–etapas («Seguir la narración»).
