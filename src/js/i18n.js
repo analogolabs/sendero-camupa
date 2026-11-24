@@ -62,7 +62,7 @@ export const UI = {
   }
 };
 export const LANG_NAMES = { es: 'Español', en: 'English', de: 'Deutsch' };
-export const S = { lang: 'es', T: UI.es, DATA: null, BASE: null };
+export const S = { lang: 'es', T: UI.es, DATA: null, BASE: null, ILUS: {} };
 const cache = {};
 function merge(base, ov) {
   const d = structuredClone(base); if (!ov) return d;
@@ -74,7 +74,11 @@ function merge(base, ov) {
   }
   return d;
 }
-export async function loadBase() { S.BASE = await (await fetch(url('data/especies.json'))).json(); }
+export async function loadBase() {
+  S.BASE = await (await fetch(url('data/especies.json'))).json();
+  // Contrato de ilustraciones: solo se piden las que figuran en ilus/manifest.json (si falta o falla, solo maquetas; sin 404)
+  try { const r = await fetch(url('ilus/manifest.json')); S.ILUS = r.ok ? await r.json() : {}; } catch { S.ILUS = {}; }
+}
 export async function setLang(l) {
   S.lang = LANGS.includes(l) ? l : 'es'; S.T = UI[S.lang];
   if (S.lang !== 'es' && !cache[S.lang]) cache[S.lang] = await (await fetch(url(`data/${S.lang}.json`))).json();

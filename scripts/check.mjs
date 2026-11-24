@@ -21,5 +21,12 @@ for (const e of base.especies) {
     for (const [i, et] of (t.etapas || []).entries()) if ((et.marcas?.length || 0) !== (e.etapas[i].marcas?.length || 0)) mal(`${e.id}/${l}: etapa ${i + 1} con distinto número de marcas`);
   }
 }
+// ilustraciones: cada entrada del manifiesto debe existir como archivo y corresponder a una especie
+const man = rd('ilus/manifest.json');
+for (const [id, tipos] of Object.entries(man && typeof man === 'object' ? man : {})) {
+  if (!Array.isArray(tipos)) { mal(`ilus/manifest.json: «${id}» debe ser una lista de tipos`); continue; }
+  if (!ids.has(id)) mal(`ilus/manifest.json: especie desconocida «${id}»`);
+  for (const t of tipos) if (!existsSync(join(src, 'ilus', id, t + '.webp'))) mal(`ilus/manifest.json: falta ilus/${id}/${t}.webp`);
+}
 console.log(fallos ? `\n${fallos} problema(s).` : `✔ ${base.especies.length} especies · 3 idiomas · audios presentes · datos consistentes`);
 process.exit(fallos ? 1 : 0);
