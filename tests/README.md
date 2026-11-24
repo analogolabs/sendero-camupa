@@ -6,4 +6,4 @@
     node tests/funcional.mjs                     # flujos: QR, riel, audio, idioma, tema, sin red, movimiento reducido
     node tests/capturas.mjs <carpeta-de-salida>  # capturas móvil / tablet / escritorio para revisar a ojo
 
-Limitación conocida: «Sin señal» tras recargar sin red falla solo en la emulación (navigator.onLine sigue en true).
+Nota: en la emulación de Playwright `navigator.onLine` sigue en true sin red; la prueba de «Sin señal» comprueba que el indicador se confirme con la petición ligera. Los errores de red del propio sondeo (ERR_INTERNET_DISCONNECTED) se ignoran a propósito.

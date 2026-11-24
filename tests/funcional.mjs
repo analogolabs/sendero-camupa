@@ -7,7 +7,7 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 
 await ctx.addInitScript(() => localStorage.setItem('sc-franja', '1'));
 const p = await ctx.newPage();
 p.on('response', r => { if (/\/ilus\//.test(r.url()) && r.status() >= 400) ilus404.push(r.status() + ' ' + r.url()); });
-p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); });
+p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404|ERR_INTERNET_DISCONNECTED/.test(m.text())) errs.push(m.text()); });
 // 1. entrada directa por QR (URL limpia)
 await p.goto('http://localhost:4173/e/saman/?est=2'); await p.waitForTimeout(1200);
 ok(await p.locator('h1').first().textContent() === 'Samán', 'QR directo /e/saman/?est=2 abre la ficha');
@@ -53,12 +53,16 @@ ok((await p.locator('#aud').textContent()).includes('2 de 2'), 'estado: ' + awai
 await ctx.setOffline(true);
 await p.goto('http://localhost:4173/e/ceiba/?est=1'); await p.waitForTimeout(1500);
 ok((await p.locator('h1').first().textContent()) === 'Ceiba', 'SIN RED: la ficha del QR abre desde caché');
-ok(await p.evaluate(() => document.getElementById('net').dataset.s) === 'sin', 'indicador «Sin señal» visible');
+// En la emulación navigator.onLine sigue en true: la prueba exige que el indicador se confirme por la petición ligera, no por el evento
+console.log('  (navigator.onLine en la emulación = ' + await p.evaluate(() => navigator.onLine) + ')');
+ok(await p.evaluate(() => document.getElementById('net').dataset.s) === 'sin', 'indicador «Sin señal» visible al recargar con la cáscara del service worker');
 await p.click('.slide.intro .js-play'); await p.waitForTimeout(1500);
 ok(await p.evaluate(() => { const a = document.getElementById('au'); return !a.paused && a.currentTime > 0; }), 'SIN RED: el audio suena desde caché');
 await p.goto('http://localhost:4173/mapa/'); await p.waitForTimeout(900);
 ok(await p.locator('.est').count() === 2, 'SIN RED: el mapa abre');
 await ctx.setOffline(false);
+await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(800);
+ok(await p.evaluate(() => document.getElementById('net').dataset.s) === 'ok', 'al volver la red el indicador vuelve a «En línea»');
 ok(!ilus404.length, 'contrato de ilustraciones: sin peticiones fallidas a /ilus/' + (ilus404.length ? ' → ' + ilus404.join(', ') : ''));
 console.log(errs.length ? 'ERRORES: ' + errs.join(' | ') : 'sin errores de consola');
 // 10. movimiento reducido
