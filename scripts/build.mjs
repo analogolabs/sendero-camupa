@@ -38,10 +38,14 @@ export function build() {
   mf.icons = mf.icons.map(i => ({ ...i, src: BASE + i.src }));
   writeFileSync(join(dist, 'manifest.webmanifest'), JSON.stringify(mf, null, 2));
 
-  // precache: todo salvo audio e ilustraciones (esos van en «paquete completo»)
+  // precache: todo salvo audio e ilustraciones (esos van en «paquete completo», salvo el `habito`, ver abajo)
   const pre = walk(dist).map(f => relative(dist, f).split(sep).join('/'))
     .filter(f => !/^(audio|ilus)\//.test(f) && f !== 'sw.js' && f !== '404.html' && !/\/index\.html$/.test(f))
     .map(f => f === 'index.html' ? BASE : BASE + f);
+  // `habito` (tarjetas del catálogo, ≤120 KB) entra al precaché: la identidad visual del catálogo no puede faltar sin señal.
+  // Las láminas de detalle (hoja, fruto, flor, corteza) van al «paquete completo» con el audio (ver js/offline.js).
+  const man = JSON.parse(readFileSync(join(src, 'ilus/manifest.json'), 'utf8'));
+  for (const [id, tipos] of Object.entries(man)) if (tipos.includes('habito')) pre.push(BASE + `ilus/${id}/habito.webp`);
   pre.push(BASE + 'ilus/manifest.json');  // el contrato de ilustraciones sí va en precaché (pesa bytes) para que sin red no haya peticiones fallidas
   const sw = readFileSync(join(src, 'sw.js'), 'utf8')
     .replace('__VERSION__', VERSION).replace('__BASE__', BASE).replace('__PRECACHE__', JSON.stringify(pre));

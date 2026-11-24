@@ -2,6 +2,8 @@ import { url } from './config.js';
 import { S } from './i18n.js';
 
 export const audioUrls = () => S.DATA.especies.map(e => e.audio).filter(Boolean);   // audio del idioma activo
+/* Láminas de detalle (hoja, fruto, flor, corteza…) del manifiesto: van al «paquete completo». El `habito` ya va en el precaché (ver build.mjs). */
+export const ilusPaquete = () => Object.entries(S.ILUS || {}).flatMap(([id, tipos]) => tipos.filter(t => t !== 'habito').map(t => `ilus/${id}/${t}.webp`));
 export async function swListo() {
   if (!('serviceWorker' in navigator)) return null;
   const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 2500))]);

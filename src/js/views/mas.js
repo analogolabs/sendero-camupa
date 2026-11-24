@@ -24,17 +24,17 @@ export function mas(ctx) {
       root.querySelectorAll(`.opc[data-g="${g}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
     });
     const nuc = root.querySelector('#nuc'), aud = root.querySelector('#aud'), st = root.querySelector('#st'), bar = root.querySelector('#bar'), dl = root.querySelector('#dl');
-    const urls = Off.audioUrls();
+    const urls = Off.audioUrls(), paquete = [...urls, ...Off.ilusPaquete()];
     const refresh = async () => {
       nuc.textContent = (await Off.nucleoGuardado()) ? T.offNucleo : T.offNoNucleo;
       const n = await Off.contarAudios(urls); aud.textContent = T.audiosT(n, urls.length); bar.style.width = (n / urls.length * 100) + '%';
-      Off.pesoAudios(urls).then(b => { if (b && !dl.disabled) dl.textContent = `${T.btnAudiosDe(LANG_NAMES[S.lang])} · ${(b / 1048576).toFixed(1).replace('.', S.lang === 'en' ? '.' : ',')} MB`; });
+      Off.pesoAudios(paquete).then(b => { if (b && !dl.disabled) dl.textContent = `${T.btnAudiosDe(LANG_NAMES[S.lang])} · ${(b / 1048576).toFixed(1).replace('.', S.lang === 'en' ? '.' : ',')} MB`; });
     };
     refresh();
     dl.onclick = async () => {
       if (!navigator.onLine) { st.textContent = T.sinCon; return; }
       dl.disabled = true; st.textContent = T.descargando;
-      try { await Off.guardar(urls, p => { bar.style.width = Math.round(p * 100) + '%'; }); st.textContent = T.hecho; }
+      try { await Off.guardar(paquete, p => { bar.style.width = Math.round(p * 100) + '%'; }); st.textContent = T.hecho; }
       catch (err) { st.textContent = T[err.message] || T.errDesc; }
       dl.disabled = false; refresh();
     };
