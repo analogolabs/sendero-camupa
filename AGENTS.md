@@ -12,7 +12,7 @@ Proyecto estático (sin servidor, sin dependencias de ejecución). Lee `README.m
 1. Una rama por tarea: `agente/<tema>` desde `main`. Nunca trabajar sobre `main`.
 2. Antes de pedir revisión: `npm run check && npm run build` y `node tests/funcional.mjs` sin fallos nuevos.
 3. Todo cambio visual lleva capturas antes/después (móvil 390, tablet 1180×820, escritorio 1366×800, claro y oscuro).
-4. El revisor revisa la rama; el coordinador fusiona (`--no-ff`) a `main` y empuja `main`.
+4. El revisor revisa la rama; el coordinador fusiona (`--no-ff`) a `main` y, si existe remoto (`git remote` no vacío), empuja `main` y la rama sin pedir permiso por tarea. Si no hay remoto, trabaja y fusiona solo en local (estado actual).
 5. Commits pequeños en español, mensaje que explique el porqué.
 
 ## Límites (no negociables)
