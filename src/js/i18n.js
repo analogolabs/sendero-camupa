@@ -3,7 +3,7 @@ export const UI = {
   es: {
     nav: ['Sendero', 'Catálogo', 'Mapa', 'Más'], skip: 'Saltar al contenido', online: 'En línea', offline: 'Sin señal',
     estacion: (n, t) => `Estación ${n} de ${t}`, estacionS: 'Estación', estaciones: n => `${n} estaciones`, hoy: 'Hoy', escuchar: 'Escuchar', pausar: 'Pausar', continuar: t => `Continuar en ${t}`,
-    verCrecer: 'Ver crecer', desliza: 'Desliza para ver cómo crece', deslizaPc: 'Usa la rueda, arrastra o toca la regla de edad', riel: 'Etapas de crecimiento', verEtapa: l => `Ver: ${l}`,
+    verCrecer: 'Ver crecer', desliza: 'Desliza para ver cómo crece', deslizaPc: 'Usa la rueda, arrastra o toca la regla de edad', riel: 'Etapas de crecimiento', marcasTip: 'Toca los puntos para ver detalles', marcaN: n => `Detalle ${n}`, verEtapa: l => `Ver: ${l}`,
     adulta: 'adulta', edad: n => `${n} ${n === 1 ? 'año' : 'años'}`, alto: v => `≈ ${v} m de alto`, canvasAlt: n => `Dibujo de ${n} creciendo desde plántula hasta adulta, junto a una persona de 1,70 m`,
     colector: 'Etiqueta de colector', sembradoPor: 'Sembrado por', comunidadNombre: 'Comunidad de Camupa', familia: 'Familia', otros: 'También', porte: 'Porte', porteV: { grande: 'Árbol grande' },
     ficha: 'Ficha de campo', fichaSr: 'Ficha científica de', porValidar: 'Datos por validar', visita: 'Para tu visita', transc: 'Transcripción', etapasSr: 'Etapas de crecimiento',
@@ -23,7 +23,7 @@ export const UI = {
   en: {
     nav: ['Trail', 'Catalogue', 'Map', 'More'], skip: 'Skip to content', online: 'Online', offline: 'No signal',
     estacion: (n, t) => `Station ${n} of ${t}`, estacionS: 'Station', estaciones: n => `${n} stations`, hoy: 'Today', escuchar: 'Listen', pausar: 'Pause', continuar: t => `Resume at ${t}`,
-    verCrecer: 'Watch it grow', desliza: 'Scroll to watch it grow', deslizaPc: 'Use the wheel, drag or tap the age ruler', riel: 'Growth stages', verEtapa: l => `Go to: ${l}`,
+    verCrecer: 'Watch it grow', desliza: 'Scroll to watch it grow', deslizaPc: 'Use the wheel, drag or tap the age ruler', riel: 'Growth stages', marcasTip: 'Tap the dots for details', marcaN: n => `Detail ${n}`, verEtapa: l => `Go to: ${l}`,
     adulta: 'adult', edad: n => `${n} ${n === 1 ? 'year' : 'years'}`, alto: v => `≈ ${v} m tall`, canvasAlt: n => `Drawing of the ${n} growing from seedling to adult, next to a 1.70 m person`,
     colector: 'Collector’s label', sembradoPor: 'Planted by', comunidadNombre: 'The Camupa community', familia: 'Family', otros: 'Also known as', porte: 'Size', porteV: { grande: 'Large tree' },
     ficha: 'Field sheet', fichaSr: 'Field sheet for', porValidar: 'Data to be validated', visita: 'For your visit', transc: 'Transcript', etapasSr: 'Growth stages',
@@ -43,7 +43,7 @@ export const UI = {
   de: {
     nav: ['Weg', 'Katalog', 'Karte', 'Mehr'], skip: 'Zum Inhalt springen', online: 'Online', offline: 'Kein Empfang',
     estacion: (n, t) => `Station ${n} von ${t}`, estacionS: 'Station', estaciones: n => `${n} Stationen`, hoy: 'Heute', escuchar: 'Anhören', pausar: 'Pause', continuar: t => `Weiter bei ${t}`,
-    verCrecer: 'Wachsen sehen', desliza: 'Scrolle, um es wachsen zu sehen', deslizaPc: 'Mit Mausrad, Ziehen oder Tippen auf die Altersleiste', riel: 'Wachstumsphasen', verEtapa: l => `Zu: ${l}`,
+    verCrecer: 'Wachsen sehen', desliza: 'Scrolle, um es wachsen zu sehen', deslizaPc: 'Mit Mausrad, Ziehen oder Tippen auf die Altersleiste', riel: 'Wachstumsphasen', marcasTip: 'Tippe auf die Punkte für Details', marcaN: n => `Detail ${n}`, verEtapa: l => `Zu: ${l}`,
     adulta: 'ausgewachsen', edad: n => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`, alto: v => `ca. ${v} m hoch`, canvasAlt: n => `Zeichnung: ${n} wächst vom Keimling zum ausgewachsenen Baum, neben einer 1,70 m großen Person`,
     colector: 'Sammleretikett', sembradoPor: 'Gepflanzt von', comunidadNombre: 'Gemeinde Camupa', familia: 'Familie', otros: 'Auch', porte: 'Größe', porteV: { grande: 'Großer Baum' },
     ficha: 'Feldblatt', fichaSr: 'Feldblatt zu', porValidar: 'Daten noch zu prüfen', visita: 'Für deinen Besuch', transc: 'Transkript', etapasSr: 'Wachstumsphasen',

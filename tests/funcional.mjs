@@ -16,6 +16,23 @@ ok((await p.locator('.eyebrow').first().textContent()).includes('Estación 2 de 
 await p.click('#rail button[data-k="2"]'); await p.waitForTimeout(1800);
 ok(await p.locator('#rail button[aria-current=step]').getAttribute('data-k') === '2', 'riel de edad: salto a la etapa 3');
 ok((await p.locator('#ro-a').textContent()).includes('5'), 'lectura de edad muestra 5 años: ' + await p.locator('#ro-a').textContent());
+// 2b. marcas tocables: botón real ≥ 48 px, nota anclada con toque, Esc la cierra, el scroll nativo sigue
+await p.click('#rail button[data-k="1"]'); await p.waitForTimeout(1800);
+const mb = p.locator('.marca:not([hidden])').first();
+const bb = await mb.boundingBox();
+ok(await mb.count() === 1 && bb.width >= 47.5 && bb.height >= 47.5, `marca tocable visible con objetivo ≥ 48 px (${Math.round(bb?.width)}×${Math.round(bb?.height)})`);
+await mb.tap(); await p.waitForTimeout(250);
+ok(await mb.getAttribute('aria-expanded') === 'true' && await p.locator('#nota').isVisible() && (await p.locator('#nota').textContent()).length > 3, 'tocar la marca abre su nota corta anclada');
+const nb = await p.locator('#nota').boundingBox();
+ok(nb.x >= 0 && nb.x + nb.width <= 390 - 40, 'la nota cabe en pantalla y no tapa el riel');
+await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+ok(!(await p.locator('#nota').isVisible()) && await mb.getAttribute('aria-expanded') === 'false', 'Esc cierra la nota');
+await mb.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+ok(await p.locator('#nota').isVisible(), 'la marca se abre con teclado (Enter)');
+const y0 = await p.evaluate(() => scrollY); await p.mouse.wheel(0, 300); await p.waitForTimeout(500);
+ok(await p.evaluate(y => scrollY !== y, y0), 'el scroll nativo no se rompe con una nota abierta');
+await p.click('#rail button[data-k="2"]'); await p.waitForTimeout(1800);
+ok(!(await p.locator('#nota').isVisible()), 'la nota se cierra sola al cambiar de etapa');
 // 3. audio
 await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(500);
 await p.click('.slide.intro .js-play'); await p.waitForTimeout(1500);
@@ -71,5 +88,5 @@ const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: '
 await c2.addInitScript(() => localStorage.setItem('sc-franja', '1'));
 const q = await c2.newPage(); await q.goto('http://localhost:4173/e/ceiba/'); await q.waitForTimeout(1200);
 ok(await q.evaluate(() => document.body.classList.contains('reduce') && getComputedStyle(document.querySelector('.slide[data-i="3"]')).visibility === 'visible'), 'movimiento reducido: etapas apiladas, sin escena fija');
-await q.screenshot({ path: process.argv[2] + '/m-reduce.png' });
+if (process.argv[2]) await q.screenshot({ path: process.argv[2] + '/m-reduce.png' });
 await b.close();

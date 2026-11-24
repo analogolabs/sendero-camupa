@@ -27,6 +27,7 @@ export function ficha(id, est) {
         ${e.etapas.map((t, k) => `<article class="slide" data-b="${span(k).join(',')}" data-i="${k}"><h3>${t.titulo}</h3><p>${t.texto}</p><div class="dato">${t.dato}</div></article>`).join('')}
       </div>
       <div class="hint" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span class="t-m">${T.desliza}</span><span class="t-pc">${T.deslizaPc}</span></div>
+      <p class="tip" id="tip" aria-hidden="true">${T.marcasTip}</p>
       <nav class="rail" id="rail" aria-label="${T.riel}">${e.etapas.map((t, k) => `<button data-k="${k}" aria-label="${T.verEtapa(k === 0 ? T.hoy : t.etiqueta)}"><i></i><span>${k === 0 ? T.hoy : t.etiqueta}</span></button>`).join('')}</nav>
     </div>
   </section>
@@ -66,7 +67,7 @@ function bind(root, e, beats, bIdx, span) {
   const { T } = S, cleanups = [];
   marcarVisitada(e.id);
   const story = root.querySelector('#story'), pin = story.querySelector('.pin'), cv = root.querySelector('#cv');
-  const ro = root.querySelector('#ro-a'), rh = root.querySelector('#ro-h'), hint = root.querySelector('#hint'), rail = root.querySelector('#rail');
+  const ro = root.querySelector('#ro-a'), rh = root.querySelector('#ro-h'), hint = root.querySelector('#hint'), tip = root.querySelector('#tip'), rail = root.querySelector('#rail');
   const slides = [...story.querySelectorAll('.slide')], plates = [...story.querySelectorAll('.plateov')], railBtns = [...rail.querySelectorAll('button')];
   const N = beats.length, au = root.querySelector('#au');
 
@@ -97,6 +98,62 @@ function bind(root, e, beats, bIdx, span) {
     if (gy !== lastGy) { lastGy = gy; pin.style.setProperty('--gy', gy + 'px'); pin.style.setProperty('--soil', (cv.clientHeight - gy) + 'px'); }
   };
 
+  /* marcas tocables: un botón real por detalle (objetivo 48 px) sobre el punto que el lienzo calcula; nota corta anclada */
+  const mk = document.createElement('div'); mk.className = 'marcas';
+  const marcas = e.etapas.flatMap((t, i) => (t.marcas || []).map((m, j) => ({ i, j, t: m.t, l: m.l })));
+  mk.innerHTML = marcas.map((m, n) => `<button type="button" class="marca" data-m="${m.i}:${m.j}" aria-expanded="false" aria-label="${m.t}" aria-describedby="nota" hidden><i aria-hidden="true">${m.j + 1}</i></button>`).join('') + '<div class="nota" id="nota" role="note" hidden></div>';
+  pin.insertBefore(mk, root.querySelector('.hint'));
+  const mBtn = {}; mk.querySelectorAll('.marca').forEach(b => mBtn[b.dataset.m] = b);
+  const nota = mk.querySelector('#nota'); let abierta = null, pos = {};
+  const hoverOk = matchMedia('(hover:hover)');
+  const cerrar = (devolver) => { if (!abierta) return; const b = mBtn[abierta]; b.setAttribute('aria-expanded', 'false'); nota.hidden = true; abierta = null; if (devolver) b.focus(); };
+  const colocar = () => {
+    if (!abierta) return;
+    const p = pos[abierta], m = marcas.find(x => `${x.i}:${x.j}` === abierta), W = stage.W, H = stage.H;
+    if (!p || p.alpha < .35) return soltar();
+    const lim = split() ? W - 12 : W - 56, w = nota.offsetWidth, h = nota.offsetHeight;
+    const x = clamp(p.x - w / 2, 8, Math.max(8, lim - w)), abajo = p.y - 28 - h < 70;   // preferir arriba: abajo taparía el texto de la etapa
+    const y = abajo ? Math.min(p.y + 28, stage.H - h - 8) : p.y - 28 - h;
+    nota.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+    nota.style.setProperty('--ax', clamp(p.x - x, 14, w - 14).toFixed(0) + 'px');
+    nota.classList.toggle('arriba', !abajo);
+  };
+  const abrir = id => {
+    if (abierta && abierta !== id) mBtn[abierta].setAttribute('aria-expanded', 'false');
+    abierta = id; mBtn[id].setAttribute('aria-expanded', 'true');
+    nota.textContent = marcas.find(x => `${x.i}:${x.j}` === id).t; nota.hidden = false; colocar();
+  };
+  let fijo = null;   // nota fijada con un toque o Enter; sin fijar, solo aparece con el ratón o el foco del teclado
+  const soltar = devolver => { fijo = null; cerrar(devolver); };
+  mk.addEventListener('click', ev => { const b = ev.target.closest('.marca'); if (!b) return; const id = b.dataset.m; if (fijo === id) soltar(); else { fijo = id; abrir(id); } });
+  mk.addEventListener('mouseover', ev => { const b = ev.target.closest('.marca'); if (b && hoverOk.matches && !fijo) abrir(b.dataset.m); });
+  mk.addEventListener('mouseout', ev => { if (ev.target.closest('.marca') && hoverOk.matches && !fijo && !ev.relatedTarget?.closest?.('.marca')) cerrar(); });
+  mk.addEventListener('focusin', ev => { const b = ev.target.closest('.marca'); if (b && b.matches(':focus-visible') && !fijo) abrir(b.dataset.m); });
+  mk.addEventListener('focusout', ev => { if (!fijo && ev.target.closest('.marca') && !ev.relatedTarget?.closest?.('.marca')) cerrar(); });
+  const fuera = ev => { if (abierta && !ev.target.closest('.marca,.nota')) soltar(); };
+  const esc = ev => { if (ev.key === 'Escape' && abierta) soltar(true); };
+  document.addEventListener('pointerdown', fuera); addEventListener('keydown', esc);
+  cleanups.push(() => { document.removeEventListener('pointerdown', fuera); removeEventListener('keydown', esc); mk.remove(); });
+  stage.onMarks = list => {
+    pos = {};
+    const rail = split() ? stage.W - 24 : stage.W - 48 - 26;   // el riel de edad ocupa el borde derecho en móvil
+    const puestos = [];
+    for (const q of list) {
+      const id = q.i + ':' + q.j, b = mBtn[id]; if (!b) continue;
+      const vis = q.alpha > .3; let x = clamp(q.x, 28, rail), y = Math.max(q.y, 36);
+      if (vis) {   // dos detalles muy juntos (p. ej. la plántula) no pueden pisarse: el segundo se aparta hacia su lado (mín. 52 px entre centros)
+        const lado = q.l === 'izq' ? -1 : 1;
+        for (let k = 0; k < 8 && puestos.some(o => Math.hypot(o.x - x, o.y - y) < 52); k++) { x = clamp(x + lado * 26, 28, rail); if (x === 28 || x === rail) y += 26; }
+        puestos.push({ x, y });
+      }
+      pos[id] = { x, y, alpha: q.alpha };
+      if (b.hidden === vis) { b.hidden = !vis; if (!vis && abierta === id) soltar(); }
+      if (vis) { b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.opacity = clamp((q.alpha - .3) / .5).toFixed(2); }
+    }
+    for (const id in mBtn) if (!pos[id] && !mBtn[id].hidden) { mBtn[id].hidden = true; if (abierta === id) soltar(); }
+    colocar();
+  };
+
   const metrics = () => { const r = story.getBoundingClientRect(); return { top: scrollY + r.top, tot: Math.max(1, r.height - pin.offsetHeight), r }; };
   let pending = false, tick = false;
   const upd = () => {
@@ -117,7 +174,7 @@ function bind(root, e, beats, bIdx, span) {
     });
     const near = Math.round(f); railBtns.forEach((b, j) => j === near ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
     rail.style.setProperty('--rp', (f / (e.etapas.length - 1)).toFixed(3));
-    hint.style.opacity = s < .25 ? 1 : 0;
+    hint.style.opacity = s < .25 ? 1 : 0; tip.style.opacity = s < .25 && marcas.length ? 1 : 0;
   };
   const on = () => { if (!pending) { pending = true; requestAnimationFrame(upd); } };
   addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
