@@ -42,6 +42,7 @@ export function build() {
   const pre = walk(dist).map(f => relative(dist, f).split(sep).join('/'))
     .filter(f => !/^(audio|ilus)\//.test(f) && f !== 'sw.js' && f !== '404.html' && !/\/index\.html$/.test(f))
     .map(f => f === 'index.html' ? BASE : BASE + f);
+  pre.push(BASE + 'ilus/manifest.json');  // el contrato de ilustraciones sí va en precaché (pesa bytes) para que sin red no haya peticiones fallidas
   const sw = readFileSync(join(src, 'sw.js'), 'utf8')
     .replace('__VERSION__', VERSION).replace('__BASE__', BASE).replace('__PRECACHE__', JSON.stringify(pre));
   writeFileSync(join(dist, 'sw.js'), sw);

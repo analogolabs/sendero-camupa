@@ -2,10 +2,11 @@ import { chromium } from 'playwright-core';
 const EXE = process.env.CHROME_PATH;
 const b = await chromium.launch({ headless: true, executablePath: EXE, args: ['--autoplay-policy=no-user-gesture-required'] });
 const ok = (c, m) => console.log((c ? '✔ ' : '✘ ') + m);
-const errs = [];
+const errs = [], ilus404 = [];
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-CO', hasTouch: true });
 await ctx.addInitScript(() => localStorage.setItem('sc-franja', '1'));
 const p = await ctx.newPage();
+p.on('response', r => { if (/\/ilus\//.test(r.url()) && r.status() >= 400) ilus404.push(r.status() + ' ' + r.url()); });
 p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); });
 // 1. entrada directa por QR (URL limpia)
 await p.goto('http://localhost:4173/e/saman/?est=2'); await p.waitForTimeout(1200);
@@ -58,6 +59,7 @@ ok(await p.evaluate(() => { const a = document.getElementById('au'); return !a.p
 await p.goto('http://localhost:4173/mapa/'); await p.waitForTimeout(900);
 ok(await p.locator('.est').count() === 2, 'SIN RED: el mapa abre');
 await ctx.setOffline(false);
+ok(!ilus404.length, 'contrato de ilustraciones: sin peticiones fallidas a /ilus/' + (ilus404.length ? ' → ' + ilus404.join(', ') : ''));
 console.log(errs.length ? 'ERRORES: ' + errs.join(' | ') : 'sin errores de consola');
 // 10. movimiento reducido
 const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-CO', reducedMotion: 'reduce' });

@@ -1,4 +1,5 @@
 import { url } from './config.js';
+import { S } from './i18n.js';
 export const ic = (d, cls = 'ln') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ARROW = ic('M5 12h14M13 6l6 6-6 6');
 export const BACK = ic('M19 12H5M11 6l-6 6 6 6');
@@ -22,5 +23,6 @@ export function sello(n, word = 'ESTACIÓN', size = 104, cls = '') {
 export const netIcon = on => on
   ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-3M9 18v-7M14 18V7M19 18V4"/></svg>'
   : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-3M9 18v-7M14 18V7M19 18V4"/><path d="M3 3l18 18"/></svg>';
-/* Imagen final si existe (contrato /ilus/<especie>/<tipo>.webp); si no, la maqueta (canvas) */
-export const ilusImg = (id, tipo = 'habito') => `<img src="${url(`ilus/${id}/${tipo}.webp`)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
+/* Imagen final solo si figura en ilus/manifest.json (contrato ilus/<especie>/<tipo>.webp); si no, nada: queda la maqueta (canvas) */
+export const ilusImg = (id, tipo = 'habito') => S.ILUS?.[id]?.includes(tipo)
+  ? `<img src="${url(`ilus/${id}/${tipo}.webp`)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
