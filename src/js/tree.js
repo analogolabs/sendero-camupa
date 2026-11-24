@@ -246,12 +246,12 @@ const Tree = (() => {
        se estampa con opacidad (~12 %) que se desvanece al salir de «Hoy». Escala fija al adulto: no depende del zoom. */
     ghostAlpha() { return this.reduce ? 0 : .12 * (1 - smooth(clamp(this.f))); }
     ghostPaint(gy, bx) {
-      const { W, H } = this, d = Math.min(devicePixelRatio || 1, 2), key = [W, H, gy, INK, TOP, d].join('|');
+      const { W, H } = this, d = Math.min(devicePixelRatio || 1, 2), key = [W, H, gy, INK, TOP, d, Math.round(bx)].join('|');
       if (this.gk === key) return this.gc;
-      const M = Math.min((gy - TOP - 6) / 1.02, W * .94 / Math.max(this.tree.width, .3));
+      const M = Math.min((gy - TOP - 6) / 1.02, Math.min(bx, W - bx) * 1.9 / Math.max(this.tree.width, .3));
       const c = this.gc || (this.gc = document.createElement('canvas')); c.width = Math.max(1, W * d); c.height = Math.max(1, H * d);
       const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
-      drawTree(g, this.tree, this.P, { h: 1, q: 1, ppm: M, bx: W / 2, gy });
+      drawTree(g, this.tree, this.P, { h: 1, q: 1, ppm: M, bx, gy });
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, c.width, c.height);
       this.gk = key; return c;
     }
@@ -279,7 +279,7 @@ const Tree = (() => {
       const zone = desk ? [W * .36, W * .72] : [44, W - 12];
       this.ctx.clearRect(0, 0, W, H);
       const ga = this.ghostAlpha(), me = this;
-      const ghost = ga > .004 ? ctx => { const c = me.ghostPaint(gy, bx); ctx.save(); ctx.globalAlpha = ga; ctx.drawImage(c, (bx - W / 2), 0, W, H); ctx.restore(); } : null;
+      const ghost = ga > .004 ? ctx => { const c = me.ghostPaint(gy, bx); ctx.save(); ctx.globalAlpha = ga; ctx.drawImage(c, 0, 0, W, H); ctx.restore(); } : null;
       scene(this.ctx, W, H, this.tree, this.P, { ...s, ppm, bx, hx, gy, desk, zone, pa, ghost }, marks);
       // rectángulo para la lámina: arriba a casi todo el ancho en móvil; a la derecha en escritorio
       if (this.onPlate) {
@@ -291,7 +291,7 @@ const Tree = (() => {
     }
     request() { if (this.raf) return; const tick = () => { this.raf = 0; this.draw(); if (!this.settled) this.raf = requestAnimationFrame(tick); }; this.raf = requestAnimationFrame(tick); }
     set(f, pa = 0) { this.f = clamp(f, 0, this.e.etapas.length - 1); this.pa = clamp(pa); this.request(); }
-    destroy() { cancelAnimationFrame(this.raf); this.ro.disconnect(); }
+    destroy() { if (this.gc) { this.gc.width = this.gc.height = 0; this.gc = null; this.gk = null; } cancelAnimationFrame(this.raf); this.ro.disconnect(); }
   }
 
   function mini(canvas, esp) {
