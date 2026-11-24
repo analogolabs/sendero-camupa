@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F3EBDA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130E" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Catálogo digital del sendero de especies nativas de Camupa">
+<meta name="base" content="%BASE%">
+<meta name="build" content="%VERSION%">
+<title>Sendero Camupa</title>
+<link rel="manifest" href="%BASE%manifest.webmanifest">
+<link rel="icon" href="%BASE%icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="%BASE%icons/icon-192.png">
+<link rel="preload" href="%BASE%fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="%BASE%css/main.css">
+<script>
+  // Tema antes de pintar: evita el destello claro/oscuro
+  try { var t = localStorage.getItem('sc-tema'), s = localStorage.getItem('sc-sol'); if (t) document.documentElement.dataset.tema = t; if (s) document.documentElement.dataset.sol = s; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#app">Saltar al contenido</a>
+<header class="top" id="top">
+  <a class="brand" href="%BASE%" data-link aria-label="Sendero Camupa, inicio"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Sendero <b>Camupa</b></span></a>
+  <nav class="nav" id="nav" aria-label="Secciones"></nav>
+  <div class="top-tools">
+    <span class="net" id="net" role="status"></span>
+    <div class="lang" id="lang" role="group" aria-label="Idioma · Language · Sprache"><button data-l="es" lang="es">ES</button><button data-l="en" lang="en">EN</button><button data-l="de" lang="de">DE</button></div>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<div class="player" id="player" hidden></div>
+<script type="module" src="%BASE%js/main.js"></script>
+<noscript><p style="padding:2rem;font-family:serif">Este catálogo necesita JavaScript para mostrar las especies del sendero.</p></noscript>
+</body>
+</html>

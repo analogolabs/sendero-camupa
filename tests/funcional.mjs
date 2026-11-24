@@ -1,0 +1,68 @@
+import { chromium } from 'playwright-core';
+const EXE = process.env.CHROME_PATH;
+const b = await chromium.launch({ headless: true, executablePath: EXE, args: ['--autoplay-policy=no-user-gesture-required'] });
+const ok = (c, m) => console.log((c ? '✔ ' : '✘ ') + m);
+const errs = [];
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-CO', hasTouch: true });
+await ctx.addInitScript(() => localStorage.setItem('sc-franja', '1'));
+const p = await ctx.newPage();
+p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); });
+// 1. entrada directa por QR (URL limpia)
+await p.goto('http://localhost:4173/e/saman/?est=2'); await p.waitForTimeout(1200);
+ok(await p.locator('h1').first().textContent() === 'Samán', 'QR directo /e/saman/?est=2 abre la ficha');
+ok((await p.locator('.eyebrow').first().textContent()).includes('Estación 2 de 2'), 'cabecera dice «Estación 2 de 2»');
+// 2. riel: tocar «5 años» salta a la etapa
+await p.click('#rail button[data-k="2"]'); await p.waitForTimeout(1800);
+ok(await p.locator('#rail button[aria-current=step]').getAttribute('data-k') === '2', 'riel de edad: salto a la etapa 3');
+ok((await p.locator('#ro-a').textContent()).includes('5'), 'lectura de edad muestra 5 años: ' + await p.locator('#ro-a').textContent());
+// 3. audio
+await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(500);
+await p.click('.slide.intro .js-play'); await p.waitForTimeout(1500);
+const pl = await p.evaluate(() => ({ paused: document.getElementById('au').paused, t: document.getElementById('au').currentTime, hidden: document.getElementById('player').hidden }));
+ok(!pl.paused && pl.t > 0 && !pl.hidden, `audio m4a suena (t=${pl.t.toFixed(1)}s) y aparece el mini-reproductor`);
+// 4. navegación a otra ficha pausa el audio y recuerda posición
+await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(500);
+await p.click('.sig-links a[href$="catalogo/"]'); await p.waitForTimeout(900);
+ok(new URL(p.url()).pathname === '/catalogo/' && await p.evaluate(() => document.getElementById('player').hidden), 'ir al catálogo: URL limpia y reproductor oculto');
+ok(await p.evaluate(() => +localStorage.getItem('sc-pos-saman-es') > 0), 'posición del audio guardada');
+// 5. atrás
+await p.goBack(); await p.waitForTimeout(900);
+ok(new URL(p.url()).pathname.startsWith('/e/saman'), 'botón atrás vuelve a la ficha');
+// 6. idioma
+await p.click('#lang button[data-l="de"]'); await p.waitForTimeout(1200);
+ok(await p.evaluate(() => document.documentElement.lang) === 'de' && (await p.locator('.eyebrow').first().textContent()).includes('Station 2 von 2'), 'cambio a alemán sin recargar');
+ok(await p.evaluate(() => document.getElementById('au').src.includes('saman-de.m4a')), 'el audio cambia al del idioma');
+await p.click('#lang button[data-l="es"]'); await p.waitForTimeout(800);
+// 7. ruta inexistente
+await p.goto('http://localhost:4173/e/inexistente/'); await p.waitForTimeout(900);
+ok((await p.locator('h1').first().textContent()).includes('no existe'), 'ruta desconocida: página 404 amable');
+// 8. tema oscuro y modo sol
+await p.goto('http://localhost:4173/mas/'); await p.waitForTimeout(800);
+await p.click('.opc[data-v="oscuro"]'); await p.click('.opc[data-g="sol"][data-v="on"]');
+ok(await p.evaluate(() => document.documentElement.dataset.tema === 'oscuro' && document.documentElement.dataset.sol === 'on'), 'tema oscuro + modo sol se aplican');
+await p.click('.opc[data-v="claro"]'); await p.click('.opc[data-g="sol"][data-v="off"]');
+// 9. sin internet: SW + guardar audios
+await p.goto('http://localhost:4173/'); await p.waitForTimeout(2500);
+const sw = await p.evaluate(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; });
+ok(sw, 'service worker activo');
+await p.goto('http://localhost:4173/mas/'); await p.waitForTimeout(800);
+await p.click('#dl'); await p.waitForTimeout(3000);
+ok((await p.locator('#st').textContent()).includes('Listo'), 'guardar audios: ' + await p.locator('#st').textContent());
+ok((await p.locator('#aud').textContent()).includes('2 de 2'), 'estado: ' + await p.locator('#aud').textContent());
+await ctx.setOffline(true);
+await p.goto('http://localhost:4173/e/ceiba/?est=1'); await p.waitForTimeout(1500);
+ok((await p.locator('h1').first().textContent()) === 'Ceiba', 'SIN RED: la ficha del QR abre desde caché');
+ok(await p.evaluate(() => document.getElementById('net').dataset.s) === 'sin', 'indicador «Sin señal» visible');
+await p.click('.slide.intro .js-play'); await p.waitForTimeout(1500);
+ok(await p.evaluate(() => { const a = document.getElementById('au'); return !a.paused && a.currentTime > 0; }), 'SIN RED: el audio suena desde caché');
+await p.goto('http://localhost:4173/mapa/'); await p.waitForTimeout(900);
+ok(await p.locator('.est').count() === 2, 'SIN RED: el mapa abre');
+await ctx.setOffline(false);
+console.log(errs.length ? 'ERRORES: ' + errs.join(' | ') : 'sin errores de consola');
+// 10. movimiento reducido
+const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-CO', reducedMotion: 'reduce' });
+await c2.addInitScript(() => localStorage.setItem('sc-franja', '1'));
+const q = await c2.newPage(); await q.goto('http://localhost:4173/e/ceiba/'); await q.waitForTimeout(1200);
+ok(await q.evaluate(() => document.body.classList.contains('reduce') && getComputedStyle(document.querySelector('.slide[data-i="3"]')).visibility === 'visible'), 'movimiento reducido: etapas apiladas, sin escena fija');
+await q.screenshot({ path: process.argv[2] + '/m-reduce.png' });
+await b.close();

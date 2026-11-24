@@ -1,0 +1,13 @@
+{
+  "name": "sendero-catalogo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Catálogo digital del sendero de especies nativas (PNUD · ASMUPROPAZ · CAMUPA)",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
