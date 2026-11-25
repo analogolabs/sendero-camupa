@@ -55,7 +55,7 @@ la sustituirán por nombre de archivo.
 
 - Ilustraciones reales y 5 siluetas de etapa; cartela «Ilustración por encargar» en las maquetas.
 - Plano real del predio (hoy esquemático) y coordenadas de cada estación.
-- Marcas tocables sobre la ilustración, sincronía audio–etapas y silueta fantasma del adulto en «Hoy».
+- Sincronía audio–etapas («Seguir la narración»).
 - Filtros por porte/recorrido (se activan con más de 12 especies), versión impresa de la ficha.
 - Nombre definitivo del catálogo y logos de PNUD, ASMUPROPAZ y CAMUPA.
 - Contenido de ejemplo: todos los textos y datos están por validar con el equipo técnico y la comunidad.
