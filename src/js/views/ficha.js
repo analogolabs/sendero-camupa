@@ -91,11 +91,17 @@ function bind(root, e, beats, bIdx, span) {
   const onMq = () => { stage.split = split(); stage.resize(); }; const mq = matchMedia('(min-width:900px)'); mq.addEventListener('change', onMq); cleanups.push(() => mq.removeEventListener('change', onMq));
   cleanups.push(() => stage.destroy());
   cleanups.push((() => { const f = () => stage.request(); addEventListener('sc-tema', f); return () => removeEventListener('sc-tema', f); })());
+  /* En teléfonos el texto vive en un recuadro de alto fijo: si una etapa no cabe, se reduce su letra (hasta ~76 %) en vez de cortarla. */
+  const fit = () => {
+    if (split()) { slides.forEach(el => el.style.removeProperty('--fit')); return; }
+    slides.forEach(el => { let k = 1; el.style.setProperty('--fit', 1); while (el.scrollHeight > el.clientHeight + 1 && k > .76) { k -= .04; el.style.setProperty('--fit', k.toFixed(2)); } });
+  };
+  addEventListener('resize', fit); cleanups.push(() => removeEventListener('resize', fit));
   let lastGy = 0;
   stage.onPlate = r => plates.forEach(el => { el.style.left = r.x + 'px'; el.style.top = r.y + 'px'; el.style.width = r.w + 'px'; el.style.setProperty('--fs', (9 * 320 / r.w).toFixed(1) + 'px'); });
   stage.onState = (s, gy) => {
     ro.textContent = s.anios < .3 ? T.hoy : T.edad(Math.round(s.anios)); rh.textContent = T.alto(fmt(s.h));
-    if (gy !== lastGy) { lastGy = gy; pin.style.setProperty('--gy', gy + 'px'); pin.style.setProperty('--soil', (cv.clientHeight - gy) + 'px'); }
+    if (gy !== lastGy) { lastGy = gy; pin.style.setProperty('--gy', gy + 'px'); pin.style.setProperty('--soil', (cv.clientHeight - gy) + 'px'); requestAnimationFrame(fit); }
   };
 
   /* marcas tocables: un botón real por detalle (objetivo 48 px) sobre el punto que el lienzo calcula; nota corta anclada */
