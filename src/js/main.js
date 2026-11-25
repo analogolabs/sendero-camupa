@@ -112,7 +112,10 @@ addEventListener('popstate', e => { const y = e.state?.y; const hecho = () => { 
 let ly = 0;
 addEventListener('scroll', () => {
   const y = scrollY, enFicha = !!$app.querySelector('.ficha');
-  if (enFicha && Math.abs(y - ly) > 8) document.body.classList.toggle('nav-oculta', y > ly && y > 200);
+  // Solo se oculta fuera de la escena de crecimiento: dentro, la escena ya reserva su sitio y ocultarla dejaría una banda vacía.
+  const st = enFicha && $app.querySelector('#story'), enHistoria = st && st.getBoundingClientRect().bottom > innerHeight * .9;
+  if (enHistoria) document.body.classList.remove('nav-oculta');
+  else if (enFicha && Math.abs(y - ly) > 8) document.body.classList.toggle('nav-oculta', y > ly && y > 200);
   ly = y; document.body.classList.toggle('scrolled', y > 120);
 }, { passive: true });
 
