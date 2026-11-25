@@ -160,26 +160,6 @@ const Tree = (() => {
     ctx.beginPath(); ctx.arc(x, gy - 1.62 * ppm, .1 * ppm, 0, 6.2832); ctx.fill();
   }
 
-  /* etiqueta: círculo sobre el detalle, línea con codo y texto en mayúsculas */
-  function mark(ctx, zone, p, text, lado, alpha, gy, topY) {
-    if (alpha < .02 || !p) return;
-    const [zl, zr] = zone, maxW = Math.min((zr - zl) * .42, 120), ex = lado === 'izq' ? zl : zr - maxW;
-    const ty = clamp(topY != null ? Math.min(p[1] - 34, topY - 20) : p[1] - 34, TOP + 8, gy - 30);
-    ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = INK; ctx.fillStyle = LABEL; ctx.lineWidth = 1;
-    const sc = .6 + .4 * alpha;
-    ctx.beginPath(); ctx.arc(p[0], p[1], 11 * sc, 0, 6.2832); ctx.stroke();
-    const dir = lado === 'izq' ? -1 : 1, ex2 = p[0] + dir * 11 * sc * .7, ey2 = p[1] - 11 * sc * .7;
-    const endX = lado === 'izq' ? ex + maxW + 6 : ex - 6, elbowX = ex2 + dir * Math.abs(ty - ey2) * .8;
-    const lx = dir > 0 ? Math.min(elbowX, endX) : Math.max(elbowX, endX);
-    ctx.beginPath(); ctx.moveTo(ex2, ey2); ctx.lineTo(lx, ty); ctx.lineTo(endX, ty); ctx.stroke();
-    ctx.font = FONT; if ('letterSpacing' in ctx) ctx.letterSpacing = '1.1px'; ctx.textBaseline = 'top'; ctx.textAlign = lado === 'izq' ? 'right' : 'left';
-    const words = text.toUpperCase().split(' '), lines = []; let cur = '';
-    for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tt; }
-    lines.push(cur);
-    ctx.lineJoin = 'round'; ctx.strokeStyle = HALO; ctx.lineWidth = 4;
-    lines.forEach((ln, i) => { const xx = lado === 'izq' ? ex + maxW : ex; ctx.strokeText(ln, xx, ty + 5 + i * 13); ctx.fillText(ln, xx, ty + 5 + i * 13); });
-    ctx.restore();
-  }
   function point(anc, key) {
     if (key.startsWith('tronco')) { const tt = parseFloat(key.split(':')[1] || .5); return anc.trunkBase ? [anc.trunkBase[0], lerp(anc.trunkBase[1], anc.trunk[1], tt)] : anc.base; }
     return { base: anc.base, copa: anc.top, 'rama:izq': anc.izq || anc.top, 'rama:der': anc.der || anc.top, flor: anc.flor || anc.top }[key] || anc.top;
@@ -225,7 +205,8 @@ const Tree = (() => {
       const y = Math.round(gy - m * st.ppm) + .5;
       ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(30.5, y); ctx.stroke(); ctx.fillText(fmt(m) + ' m', 36, y);
     }
-    for (const m of marks) mark(ctx, st.zone, point(anc, m.a), m.t, m.l, m.alpha, gy, /^(copa|rama|flor)/.test(m.a) && st.q > .45 ? anc.top[1] : null);
+    // las marcas son botones del DOM (ficha.js): aquí solo se informa dónde cae cada detalle
+    st.marksOut = marks.map(m => { const p = point(anc, m.a); return { i: m.i, j: m.j, x: p[0], y: p[1], alpha: m.alpha, l: m.l }; });
   }
 
   class Stage {
@@ -276,12 +257,13 @@ const Tree = (() => {
       // persona de 1,70 m: junto a la regla en móvil, junto al tronco en escritorio
       const hx = desk ? bx + ppm * (.9 + this.P.w0 * s.h) : 92 + .22 * ppm;
       const marks = [];
-      this.e.etapas.forEach((et, i) => (et.marcas || []).forEach(m => { const al = clamp(1.25 - Math.abs(this.f - i) * 2.6) * (1 - pa); if (al > 0) marks.push({ ...m, alpha: al }); }));
-      const zone = desk ? [W * .36, W * .72] : [44, W - (this.split ? 12 : 60)];   // en móvil el riel de edad ocupa el borde derecho
+      this.e.etapas.forEach((et, i) => (et.marcas || []).forEach((m, j) => { const al = clamp(1.25 - Math.abs(this.f - i) * 2.6) * (1 - pa); if (al > 0) marks.push({ i, j, a: m.a, l: m.l, alpha: al }); }));
       this.ctx.clearRect(0, 0, W, H);
       const ga = this.ghostAlpha(), me = this;
       const ghost = ga > .004 ? ctx => { const c = me.ghostPaint(gy, bx); ctx.save(); ctx.globalAlpha = ga; ctx.drawImage(c, 0, 0, W, H); ctx.restore(); } : null;
-      scene(this.ctx, W, H, this.tree, this.P, { ...s, ppm, bx, hx, gy, desk, zone, pa, ghost }, marks);
+      const st = { ...s, ppm, bx, hx, gy, desk, pa, ghost };
+      scene(this.ctx, W, H, this.tree, this.P, st, marks);
+      this.onMarks && this.onMarks(st.marksOut, gy);
       // rectángulo para la lámina: arriba a casi todo el ancho en móvil; a la derecha en escritorio
       if (this.onPlate) {
         const ar = 320 / 220;
