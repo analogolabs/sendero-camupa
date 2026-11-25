@@ -135,7 +135,8 @@ const Tree = (() => {
     }
     for (let c = 0; c < 3; c++) {
       if (!buckets[c].length) continue;
-      ctx.beginPath(); for (const [x, y, r, rot] of buckets[c]) if (Number.isFinite(x + y + r + rot)) cluster(ctx, P.hoja, x, y, r, rot);
+      ctx.beginPath(); const bk = buckets[c], paso = BAJA ? 2 : 1;   // en modo bajo se pintan la mitad de las hojas, algo más grandes
+      for (let i = 0; i < bk.length; i += paso) { const [x, y, r, rot] = bk[i]; if (Number.isFinite(x + y + r + rot)) cluster(ctx, P.hoja, x, y, r * (BAJA ? 1.3 : 1), rot); }
       ctx.globalAlpha = .62; ctx.fillStyle = P.hojas[c]; ctx.fill();
       ctx.globalAlpha = .5; ctx.strokeStyle = '#4a5a3a'; ctx.lineWidth = .7; ctx.stroke();
     }
@@ -209,17 +210,21 @@ const Tree = (() => {
     st.marksOut = marks.map(m => { const p = point(anc, m.a); return { i: m.i, j: m.j, x: p[0], y: p[1], alpha: m.alpha, l: m.l }; });
   }
 
+  /* Degradación automática (UX §riesgos): si el teléfono no sostiene los cuadros, el lienzo baja a 1× de densidad (4× menos píxeles)
+     y se queda así. Medido con CPU 6×: de ~66 ms a ~17 ms por cuadro en el árbol adulto. */
+  let BAJA = false;
+  const dens = () => BAJA ? 1 : Math.min(devicePixelRatio || 1, 2);
   class Stage {
     constructor(canvas, esp, opts = {}) {
       this.split = !!opts.split;
       this.c = canvas; this.ctx = canvas.getContext('2d'); this.e = esp; this.P = esp.arbol;
       this.tree = build(esp.arbol, esp.id === 'ceiba' ? 11 : 5);
-      this.f = 0; this.pa = 0; this.lnppm = null; this.bxf = null; this.raf = 0;
+      this.lentos = 0; this.t0 = 0; this.f = 0; this.pa = 0; this.lnppm = null; this.bxf = null; this.raf = 0;
       this.reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas); this.resize();
     }
     resize() {
-      const r = this.c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      const r = this.c.getBoundingClientRect(), d = dens();
       this.W = r.width; this.H = r.height; this.c.width = Math.max(1, r.width * d); this.c.height = Math.max(1, r.height * d);
       this.ctx.setTransform(d, 0, 0, d, 0, 0); this.lnppm = null; this.bxf = null; this.request();
     }
@@ -227,7 +232,7 @@ const Tree = (() => {
        se estampa con opacidad (~12 %) que se desvanece al salir de «Hoy». Escala fija al adulto: no depende del zoom. */
     ghostAlpha() { return this.reduce ? 0 : (this.W < 500 ? .085 : .12) * (1 - smooth(clamp(this.f))); }
     ghostPaint(gy, bx) {
-      const { W, H } = this, d = Math.min(devicePixelRatio || 1, 2), key = [W, H, gy, INK, TOP, d, Math.round(bx)].join('|');
+      const { W, H } = this, d = dens(), key = [W, H, gy, INK, TOP, d, Math.round(bx)].join('|');
       if (this.gk === key) return this.gc;
       const libre = Math.max(80, Math.min(bx, W - bx) * 2 - (this.split ? 40 : 110));   // sin invadir regla (izq.) ni riel (der.)
       const M = Math.min((gy - TOP - 6) / 1.02, libre / Math.max(this.tree.width, .3));
@@ -242,6 +247,9 @@ const Tree = (() => {
       return { h: Math.exp(lerp(Math.log(E[i].altura), Math.log(E[i + 1].altura), te)), anios: lerp(E[i].anios, E[i + 1].anios, te), q: (i + te) / (n - 1) };
     }
     draw() {
+      const ahora = performance.now();
+      if (!BAJA && this.t0 && ahora - this.t0 < 250) { this.lentos = ahora - this.t0 > 45 ? this.lentos + 1 : Math.max(0, this.lentos - 1); if (this.lentos >= 4 && (devicePixelRatio || 1) > 1) { BAJA = true; this.t0 = 0; this.resize(); return; } }
+      this.t0 = ahora;
       const { W, H } = this, s = this.state(), desk = W >= 800 && !this.split, pa = this.pa;
       TOP = this.split ? 96 : 66;
       const gy = desk ? H * .8 : this.split ? H - Math.min(120, H * .17) : H - Math.min(Math.max(H * .42, 250), 300, H - 190);   // reserva para el texto: mínimo 250 px aunque el teléfono sea bajo
