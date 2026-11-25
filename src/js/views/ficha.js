@@ -101,12 +101,13 @@ function bind(root, e, beats, bIdx, span) {
   /* marcas tocables: un botón real por detalle (objetivo 48 px) sobre el punto que el lienzo calcula; nota corta anclada */
   const mk = document.createElement('div'); mk.className = 'marcas';
   const marcas = e.etapas.flatMap((t, i) => (t.marcas || []).map((m, j) => ({ i, j, t: m.t, l: m.l })));
-  mk.innerHTML = marcas.map((m, n) => `<button type="button" class="marca" data-m="${m.i}:${m.j}" aria-expanded="false" aria-label="${m.t}" aria-describedby="nota" hidden><i aria-hidden="true">${m.j + 1}</i></button>`).join('') + '<div class="nota" id="nota" role="note" hidden></div>';
+  mk.innerHTML = marcas.map((m, n) => `<button type="button" class="marca" data-m="${m.i}:${m.j}" aria-expanded="false" aria-label="${m.t}" hidden><i aria-hidden="true">${m.j + 1}</i></button>`).join('') + '<div class="nota" id="nota" role="note" hidden></div>';
   pin.insertBefore(mk, root.querySelector('.hint'));
   const mBtn = {}; mk.querySelectorAll('.marca').forEach(b => mBtn[b.dataset.m] = b);
   const nota = mk.querySelector('#nota'); let abierta = null, pos = {};
   const hoverOk = matchMedia('(hover:hover)');
-  const cerrar = (devolver) => { if (!abierta) return; const b = mBtn[abierta]; b.setAttribute('aria-expanded', 'false'); nota.hidden = true; abierta = null; if (devolver) b.focus(); };
+  let sinAbrir = false;   // al devolver el foco tras Esc, el focusin no debe reabrir la nota
+  const cerrar = (devolver) => { if (!abierta) return; const b = mBtn[abierta]; b.setAttribute('aria-expanded', 'false'); nota.hidden = true; abierta = null; if (devolver) { sinAbrir = true; b.focus(); sinAbrir = false; } };
   const colocar = () => {
     if (!abierta) return;
     const p = pos[abierta], m = marcas.find(x => `${x.i}:${x.j}` === abierta), W = stage.W, H = stage.H;
@@ -128,7 +129,7 @@ function bind(root, e, beats, bIdx, span) {
   mk.addEventListener('click', ev => { const b = ev.target.closest('.marca'); if (!b) return; const id = b.dataset.m; if (fijo === id) soltar(); else { fijo = id; abrir(id); } });
   mk.addEventListener('mouseover', ev => { const b = ev.target.closest('.marca'); if (b && hoverOk.matches && !fijo) abrir(b.dataset.m); });
   mk.addEventListener('mouseout', ev => { if (ev.target.closest('.marca') && hoverOk.matches && !fijo && !ev.relatedTarget?.closest?.('.marca')) cerrar(); });
-  mk.addEventListener('focusin', ev => { const b = ev.target.closest('.marca'); if (b && b.matches(':focus-visible') && !fijo) abrir(b.dataset.m); });
+  mk.addEventListener('focusin', ev => { const b = ev.target.closest('.marca'); if (b && !sinAbrir && b.matches(':focus-visible') && !fijo) abrir(b.dataset.m); });
   mk.addEventListener('focusout', ev => { if (!fijo && ev.target.closest('.marca') && !ev.relatedTarget?.closest?.('.marca')) cerrar(); });
   const fuera = ev => { if (abierta && !ev.target.closest('.marca,.nota')) soltar(); };
   const esc = ev => { if (ev.key === 'Escape' && abierta) soltar(true); };
@@ -141,9 +142,9 @@ function bind(root, e, beats, bIdx, span) {
     for (const q of list) {
       const id = q.i + ':' + q.j, b = mBtn[id]; if (!b) continue;
       const vis = q.alpha > .3; let x = clamp(q.x, 28, rail), y = Math.max(q.y, 36);
-      if (vis) {   // dos detalles muy juntos (p. ej. la plántula) no pueden pisarse: el segundo se aparta hacia su lado (mín. 52 px entre centros)
+      if (vis) {   // dos detalles muy juntos (p. ej. la plántula) no pueden pisarse: el segundo se aparta hacia su lado (áreas de 48 px sin solaparse)
         const lado = q.l === 'izq' ? -1 : 1;
-        for (let k = 0; k < 8 && puestos.some(o => Math.hypot(o.x - x, o.y - y) < 52); k++) { x = clamp(x + lado * 26, 28, rail); if (x === 28 || x === rail) y += 26; }
+        for (let k = 0; k < 8 && puestos.some(o => Math.abs(o.x - x) < 49 && Math.abs(o.y - y) < 49); k++) { x = clamp(x + lado * 26, 28, rail); if (x === 28 || x === rail) y += 26; }
         puestos.push({ x, y });
       }
       pos[id] = { x, y, alpha: q.alpha };
