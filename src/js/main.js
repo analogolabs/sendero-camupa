@@ -128,7 +128,8 @@ function franja(key) {
   f.innerHTML = `<span>${S.T.franja}</span><button class="btn ghost">${S.T.franjaB}</button><button class="x" aria-label="${S.T.cerrar}">×</button>`;
   f.querySelector('button').onclick = () => { store.set('sc-franja', '1'); navegar(url('mas#offline')); };
   f.querySelector('.x').onclick = () => { store.set('sc-franja', '1'); f.remove(); };
-  if (key === 'home') $app.prepend(f); else $app.querySelector('.ficha-cuerpo').prepend(f);
+  // nunca encima de la primera pantalla: en el inicio va tras la portada; en la ficha, tras el recorrido
+  if (key === 'home') $app.querySelector('.sec').before(f); else $app.querySelector('.ficha-cuerpo').prepend(f);
 }
 
 /* ---------- arranque ---------- */

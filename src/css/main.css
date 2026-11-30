@@ -136,16 +136,28 @@ html[data-vt]::view-transition-new(root){animation:var(--d-pagina) var(--e-suave
 
 /* ---------- inicio, catálogo ---------- */
 .hero{border-bottom:1px solid var(--linea)}
-.hero-in{display:grid;gap:32px;padding-block:32px}
-.hero-txt{display:grid;gap:16px;justify-items:start}
-.hero h1{font-size:clamp(2.2rem,8.5vw,4.4rem);line-height:1.02;font-weight:800;letter-spacing:-.02em}
+/* en teléfono la primera pantalla cabe entera: titular, árbol completo (nunca cortado) y botones; la presentación va debajo */
+.hero-in{display:grid;gap:24px;padding-block:16px 32px}
+.hero-primera{display:flex;flex-direction:column;gap:16px;height:calc(100svh - var(--bar) - var(--nav) - var(--safe-b) - 32px);min-height:430px;max-height:900px}
+.hero-cab{display:grid;gap:8px}
+.hero h1{font-size:clamp(2rem,8.5vw,4.4rem);line-height:1.04;font-weight:800;letter-spacing:-.02em}
 .hero .intro{font-size:1.2rem;max-width:36ch;color:var(--tinta-2)}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
-.hero-arte{display:grid;gap:12px;text-decoration:none;align-content:end}
-.hero-arte .fig{height:min(70vw,440px);border-bottom:1.5px solid var(--tinta)}
-.leyenda{display:flex;gap:12px;align-items:center;font-size:var(--t-menor);color:var(--tinta-2)}
+.ctas .btn{flex:1 1 auto}
+.hero-arte{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;text-decoration:none}
+.hero-arte .fig{flex:1 1 0;min-height:0;height:auto;border-bottom:1.5px solid var(--tinta)}
+.leyenda{display:flex;gap:12px;align-items:center;font-size:var(--t-menor);line-height:1.3;color:var(--tinta-2)}
 .leyenda small,.card .thumb small{display:block;font-size:.8125rem;color:var(--tinta-2)}
-@media (min-width:900px){.hero-in{grid-template-columns:1.1fr .9fr;align-items:center;min-height:calc(100svh - var(--bar) - 1px);gap:64px}.hero-arte .fig{height:min(62svh,560px)}}
+@media (max-width:899px) and (max-height:700px){.hero-primera{gap:10px}.hero .eyebrow{font-size:.8125rem}.leyenda .num{display:none}}
+@media (min-width:900px){
+  .hero-in{grid-template-columns:1.1fr .9fr;grid-template-rows:1fr auto auto 1fr;grid-template-areas:". arte" "cab arte" "pie arte" ". arte";column-gap:64px;row-gap:16px;min-height:calc(100svh - var(--bar) - 1px);padding-block:32px}
+  .hero-primera{display:contents}
+  .hero-cab{grid-area:cab}
+  .hero-arte{grid-area:arte;align-self:center;justify-content:flex-end}
+  .hero-arte .fig{flex:none;height:min(62svh,560px)}
+  .ctas{grid-row:4;grid-column:1;align-self:start;order:2}.ctas .btn{flex:0 0 auto}
+  .hero .intro{grid-area:pie}
+}
 .fig{width:100%;height:100%}
 .fig svg,.fig img{width:100%;height:100%;max-width:none;object-fit:contain;object-position:bottom}
 .sec{padding-block:48px 8px}
