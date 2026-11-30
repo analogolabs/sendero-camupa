@@ -16,7 +16,8 @@
 
 ## Ahora
 - [ ] Probar la ficha en teléfono real (Android gama baja, a pleno sol) y anotar fallos de legibilidad y gestos.
-- [x] Silueta fantasma del adulto en «Hoy» (UX §3.1): hecha (tinta ~12 %, se desvanece al pasar a la etapa 2; sin escena en movimiento reducido).
+- [x] Pantalla «Hoy» aireada: estación, nombre y científico; nombre en lengua propia en una fila; vista ampliada como protagonista; persona discreta; riel; un solo botón de escuchar y la pista de desplazamiento. Se quitó la silueta adulta «sin escala» (se apartaba de UX §3.1: otra escala junto a la regla confundía y quitaba sitio a la plántula); por confirmar con la persona.
+- [ ] Confirmar si la frase de la especie (hoy solo en pantallas anchas) debe volver al teléfono, y si el aviso «sin señal» puede ir bajo la portada.
 - [x] Marcas tocables sobre la ilustración (UX §3.2·5): botones reales 48×48 con nota anclada (toque/Enter fija; ratón/foco previsualizan; Esc, tocar fuera o cambiar de etapa cierran), teclado, sin romper el scroll. Las etiquetas ya no se dibujan en el lienzo. Revisadas a 360×640 y 390×844, claro/oscuro, es/de.
 - [x] «Sin señal» fiable: sondeo HEAD ligero (carga, volver a la pestaña, online/offline, 20 s sin señal / 60 s con señal). Prueba funcional ya sin fallos. Pendiente: confirmar en teléfono real con modo avión.
 - [x] Contrato de ilustraciones: `ilus/manifest.json` (hoy `{}`), `check` lo valida, prueba funcional vigila /ilus/.
@@ -25,7 +26,6 @@
 ## Descubierto
 - Las pruebas de capturas ahora cubren 360×640, 390×844, tablet y escritorio en claro y oscuro con una nota abierta (`node tests/capturas.mjs <carpeta>`; tarda ~7 min).
 - Con «Sin señal» el encabezado oculta el nombre (queda la marca) a ≤400 px para no desbordar.
-- Con la silueta fantasma, la copa adulta ocupa casi toda la escena en móvil; si en el teléfono real estorba a la legibilidad de marcas, bajar opacidad en `ghostAlpha()` (tree.js).
 - El sondeo de red deja un error de consola (ERR_INTERNET_DISCONNECTED) cada 20 s sin señal; inevitable con fetch, la prueba lo ignora solo en la ventana offline.
 
 ## Siguiente
