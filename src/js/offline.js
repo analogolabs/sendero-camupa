@@ -1,9 +1,11 @@
 import { url } from './config.js';
 import { S } from './i18n.js';
+import { audiosDeVoces } from './saberes-filtro.js';
 
-export const audioUrls = () => S.DATA.especies.map(e => e.audio).filter(Boolean);   // audio del idioma activo
-/* Láminas de detalle (hoja, fruto, flor, corteza…) del manifiesto: van al «paquete completo». El `habito` ya va en el precaché (ver build.mjs). */
-export const ilusPaquete = () => Object.entries(S.ILUS || {}).flatMap(([id, tipos]) => tipos.filter(t => t !== 'habito').map(t => `ilus/${id}/${t}.webp`));
+/* narración del idioma activo + todas las voces en lengua propia (no dependen del idioma de la interfaz) */
+export const audioUrls = () => [...new Set(S.DATA.especies.flatMap(e => [e.audio, ...audiosDeVoces(S.SABERES?.especies?.[e.id])]).filter(Boolean))];
+/* las fotos pequeñas ya van en el precaché; el «paquete completo» suma las grandes */
+export const fotosPaquete = () => (S.FOTOS || []).map(f => `fotos/${f.id}-960.webp`);
 export async function swListo() {
   if (!('serviceWorker' in navigator)) return null;
   const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 2500))]);

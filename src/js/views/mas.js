@@ -14,7 +14,7 @@ export function mas(ctx) {
       <div class="progreso" aria-hidden="true"><i id="bar"></i></div><p class="estado" id="st" role="status"></p>
       <div class="opciones"><button class="btn" id="dl">${T.btnAudiosDe(LANG_NAMES[S.lang])}</button></div></section>
     <section><h2>${T.instT}</h2><p id="instp">${T.instP}</p><div class="opciones"><button class="btn ghost" id="inst" hidden>${T.instB}</button></div></section>
-    <section><h2>${T.acercaT}</h2><p>${T.acercaP}</p><p><b>${T.creditos}</b></p><p class="aviso">${S.DATA.aviso}</p></section></div></div>`,
+    <section><h2>${T.acercaT}</h2><p>${T.acercaP}</p><p class="aviso">${S.DATA.aviso}</p><div class="opciones"><a class="btn ghost" href="${url('creditos')}" data-link>${T.verCreditos}</a></div></section></div></div>`,
   async bind(root) {
     root.querySelectorAll('.opc').forEach(b => b.onclick = async () => {
       const { g, v } = b.dataset;
@@ -24,7 +24,7 @@ export function mas(ctx) {
       root.querySelectorAll(`.opc[data-g="${g}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
     });
     const nuc = root.querySelector('#nuc'), aud = root.querySelector('#aud'), st = root.querySelector('#st'), bar = root.querySelector('#bar'), dl = root.querySelector('#dl');
-    const urls = Off.audioUrls(), paquete = [...urls, ...Off.ilusPaquete()];
+    const urls = Off.audioUrls(), paquete = [...urls, ...Off.fotosPaquete()];
     const refresh = async () => {
       nuc.textContent = (await Off.nucleoGuardado()) ? T.offNucleo : T.offNoNucleo;
       const n = await Off.contarAudios(urls); aud.textContent = T.audiosT(n, urls.length); bar.style.width = (n / urls.length * 100) + '%';

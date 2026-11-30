@@ -1,256 +1,308 @@
 {
- "sendero": {
-  "titular": "A forest planted by everyone",
-  "intro": "Three hectares where the Camupa community is planting native species. Every station on the trail has a QR code: scan it to see how the tree in front of you will grow, read its field sheet and hear its story.",
-  "pasos": [
-   [
-    "Download",
-    "At the entrance, tap «Offline» and save the trail on your phone."
-   ],
-   [
-    "Scan",
-    "Each sign has a QR code that opens the page for its species."
-   ],
-   [
-    "Listen",
-    "With headphones, hear the tree's story while you look at it."
-   ]
-  ]
- },
- "aviso": "Sample content for the prototype. Data and texts still to be validated with the technical team and the community.",
- "especies": {
-  "ceiba": {
-   "nombre": "Ceiba",
-   "otros": "Kapok tree, silk-cotton tree",
-   "frase": "The giant that holds up the forest",
-   "audio_titulo": "Listen to the ceiba",
-   "audio": "audio/ceiba-en.m4a",
-   "lede": [
-    "The ceiba is one of the tallest trees in the American tropical forest. Its crown rises above the rest of the canopy and serves as a lookout and shelter for birds, bats and insects that almost never come down to the ground.",
-    "Here we planted it small, the size of a hand. Scroll through this screen and watch it grow over forty years; the drawing shows its real height next to a 1.70 m person."
-   ],
-   "etapas": [
-    {
-     "etiqueta": "Seedling",
-     "titulo": "A seed that travelled on the wind",
-     "texto": "Each fruit holds hundreds of seeds wrapped in silky fibres, similar to cotton, which the wind carries far away. One of them reached the nursery and is now a seedling about 40 centimetres tall that puts almost all its energy into its root.",
-     "dato": "0.4 m · fits in one hand",
-     "marcas": [
-      "Two seed leaves (cotyledons)",
-      "A root already searching for water"
-     ]
-    },
-    {
-     "etiqueta": "2 years",
-     "titulo": "The trunk arms itself with prickles",
-     "texto": "Young trunks are often covered in sharp cones that discourage herbivores. With light and water it grows fast: it can gain more than a metre a year.",
-     "dato": "2.5 m · already taller than a door",
-     "marcas": [
-      "Conical prickles on the trunk"
-     ]
-    },
-    {
-     "etiqueta": "5 years",
-     "titulo": "First branches in tiers",
-     "texto": "Horizontal branches appear in levels. Its shade already shelters other seedlings from strong sun: the ceiba is a pioneer species, one of the first to cover open ground.",
-     "dato": "8 m · a three-storey building",
-     "marcas": [
-      "Branches in horizontal tiers",
-      "Young crown"
-     ]
-    },
-    {
-     "etiqueta": "15 years",
-     "titulo": "It rises above the forest",
-     "texto": "The base of the trunk grows buttress roots, wooden fins that anchor it in soft soil. Around this age it may begin to flower; its flowers open at night and are visited by bats.",
-     "dato": "22 m · a seven-storey building",
-     "marcas": [
-      "Buttress roots",
-      "Fan-shaped leaves with 5 to 9 leaflets"
-     ]
-    },
-    {
-     "etiqueta": "Adult",
-     "titulo": "A tree that holds up others",
-     "texto": "Its spreading crown hosts bromeliads, orchids, birds and small mammals. In many communities it is a meeting place and a place of memory. It can live for more than a century.",
-     "dato": "40 m or more · some trees exceed 60 m",
-     "marcas": [
-      "Crown above the forest canopy",
-      "Night-blooming flowers"
-     ]
-    }
-   ],
-   "ciencia": [
-    [
-     "Adult height",
-     "30–60 m"
-    ],
-    [
-     "Growth",
-     "Very fast in the first years"
-    ],
-    [
-     "Flowering",
-     "In the dry season; night flowers"
-    ],
-    [
-     "Pollinators",
-     "Bats, moths, bees"
-    ],
-    [
-     "Dispersal",
-     "Wind, by silky fibres"
-    ],
-    [
-     "Habitat",
-     "Tropical wet and dry forest"
-    ],
-    [
-     "Roots",
-     "Buttress (fins) in adults"
-    ],
-    [
-     "Ecological role",
-     "Pioneer; canopy refuge"
+  "sendero": {
+    "titular": "A forest planted by everyone",
+    "intro": "Three hectares where the Camupa community is planting native species. Every station on the trail has a QR code: scan it to see how the tree in front of you will grow, read its field sheet and hear its story.",
+    "pasos": [
+      [
+        "Download",
+        "At the entrance, tap «Offline» and save the trail on your phone."
+      ],
+      [
+        "Scan",
+        "Each sign has a QR code that opens the page for its species."
+      ],
+      [
+        "Listen",
+        "With headphones, hear the tree's story while you look at it."
+      ]
     ]
-   ],
-   "ciencia_texto": "It belongs to the mallow family, the same as cacao and balsa. It is a pioneer species: it colonises gaps and open ground, and by growing fast it prepares shade and moisture so that other forest species can settle beneath it.",
-   "visita": [
-    [
-     "What to look at",
-     "The fins at the base of the trunk: they are roots that hold the tree up. Also look for cones or prickles on young trees."
-    ],
-    [
-     "When to come",
-     "In the dry season you are more likely to see flowers and open fruits."
-    ],
-    [
-     "Where to stand",
-     "About five metres from the trunk, to see trunk and crown together."
-    ]
-   ],
-   "comunidad_titulo": "The ceiba and Camupa",
-   "comunidad": [
-    "For many communities the ceiba is a sacred tree and a meeting point. Here we will tell what it means for Camupa, who planted it and what is said about it.",
-    "This section will be completed with stories from the community, recorded with their consent."
-   ],
-   "transcripcion": "Hello, I am the ceiba. Today I am only a few centimetres tall, but in forty years my crown will be seen from far away. In Camupa, hands from the community planted me, and every time a child waters me, my roots grow stronger."
   },
-  "saman": {
-   "nombre": "Samán",
-   "otros": "Rain tree, monkeypod",
-   "frase": "The green umbrella of the road",
-   "audio_titulo": "Listen to the samán",
-   "audio": "audio/saman-en.m4a",
-   "lede": [
-    "The samán does not boast about height: it boasts about shade. Its crown spreads wider than it is tall, like an umbrella, which is why it has always been the tree of squares, roads and pastures.",
-    "At this station you will see how a thin stick becomes, in three decades, an open house for people, animals and plants."
-   ],
-   "etapas": [
-    {
-     "etiqueta": "Seedling",
-     "titulo": "A sweet pod, a hard seed",
-     "texto": "Its fruits are pods with sweet pulp that cattle and wildlife seek out. The seed is very hard and germinates better after passing through an animal's stomach or being scratched. As a legume, its roots partner with bacteria that help fix nitrogen in the soil.",
-     "dato": "0.3 m · barely above the grass",
-     "marcas": [
-      "Compound leaves from the start",
-      "Roots with nodules that fix nitrogen"
-     ]
+  "aviso": "Sample content for the prototype. Data and texts still to be validated with the technical team and the community.",
+  "especies": {
+    "ceiba": {
+      "nombre": "Ceiba",
+      "otros": "Kapok tree, silk-cotton tree",
+      "frase": "The giant that holds up the forest",
+      "audio_titulo": "Listen to the ceiba",
+      "audio": "audio/ceiba-en.m4a",
+      "lede": [
+        "The ceiba is one of the tallest trees in the American tropical forest. Its crown rises above the rest of the canopy and serves as a lookout and shelter for birds, bats and insects that almost never come down to the ground.",
+        "Here we planted it small, the size of a hand. Scroll through this screen and watch it grow over forty years; the drawing shows its real height next to a 1.70 m person."
+      ],
+      "etapas": [
+        {
+          "etiqueta": "Seedling",
+          "titulo": "A seed that travelled on the wind",
+          "texto": "Each fruit holds hundreds of seeds wrapped in silky fibres, similar to cotton, which the wind carries far away. One of them reached the nursery and is now a seedling about 40 centimetres tall that puts almost all its energy into its root.",
+          "dato": "0.4 m · fits in one hand",
+          "marcas": [
+            "Two seed leaves (cotyledons)",
+            "A root already searching for water"
+          ]
+        },
+        {
+          "etiqueta": "2 years",
+          "titulo": "The trunk arms itself with prickles",
+          "texto": "Young trunks are often covered in sharp cones that discourage herbivores. With light and water it grows fast: it can gain more than a metre a year.",
+          "dato": "2.5 m · already taller than a door",
+          "marcas": [
+            "Conical prickles on the trunk"
+          ]
+        },
+        {
+          "etiqueta": "5 years",
+          "titulo": "First branches in tiers",
+          "texto": "Horizontal branches appear in levels. Its shade already shelters other seedlings from strong sun: the ceiba is a pioneer species, one of the first to cover open ground.",
+          "dato": "8 m · a three-storey building",
+          "marcas": [
+            "Branches in horizontal tiers",
+            "Young crown"
+          ]
+        },
+        {
+          "etiqueta": "15 years",
+          "titulo": "It rises above the forest",
+          "texto": "The base of the trunk grows buttress roots, wooden fins that anchor it in soft soil. Around this age it may begin to flower; its flowers open at night and are visited by bats.",
+          "dato": "22 m · a seven-storey building",
+          "marcas": [
+            "Buttress roots",
+            "Fan-shaped leaves with 5 to 9 leaflets"
+          ]
+        },
+        {
+          "etiqueta": "Adult",
+          "titulo": "A tree that holds up others",
+          "texto": "Its spreading crown hosts bromeliads, orchids, birds and small mammals. In many communities it is a meeting place and a place of memory. It can live for more than a century.",
+          "dato": "40 m or more · some trees exceed 60 m",
+          "marcas": [
+            "Crown above the forest canopy",
+            "Night-blooming flowers"
+          ]
+        }
+      ],
+      "ciencia": [
+        [
+          "Adult height",
+          "30–60 m"
+        ],
+        [
+          "Growth",
+          "Very fast in the first years"
+        ],
+        [
+          "Flowering",
+          "In the dry season; night flowers"
+        ],
+        [
+          "Pollinators",
+          "Bats, moths, bees"
+        ],
+        [
+          "Dispersal",
+          "Wind, by silky fibres"
+        ],
+        [
+          "Habitat",
+          "Tropical wet and dry forest"
+        ],
+        [
+          "Roots",
+          "Buttress (fins) in adults"
+        ],
+        [
+          "Ecological role",
+          "Pioneer; canopy refuge"
+        ]
+      ],
+      "ciencia_texto": "It belongs to the mallow family, the same as cacao and balsa. It is a pioneer species: it colonises gaps and open ground, and by growing fast it prepares shade and moisture so that other forest species can settle beneath it.",
+      "visita": [
+        [
+          "What to look at",
+          "The fins at the base of the trunk: they are roots that hold the tree up. Also look for cones or prickles on young trees."
+        ],
+        [
+          "When to come",
+          "In the dry season you are more likely to see flowers and open fruits."
+        ],
+        [
+          "Where to stand",
+          "About five metres from the trunk, to see trunk and crown together."
+        ]
+      ],
+      "comunidad_titulo": "The ceiba and Camupa",
+      "comunidad": [
+        "For many communities the ceiba is a sacred tree and a meeting point. Here we will tell what it means for Camupa, who planted it and what is said about it.",
+        "This section will be completed with stories from the community, recorded with their consent."
+      ],
+      "transcripcion": "Hello, I am the ceiba. Today I am only a few centimetres tall, but in forty years my crown will be seen from far away. In Camupa, hands from the community planted me, and every time a child waters me, my roots grow stronger.",
+      "reconocer": [
+        {
+          "foto": "ceiba-habito",
+          "pie": "A very wide crown and roots spreading at the base."
+        },
+        {
+          "foto": "ceiba-raices",
+          "pie": "The fins at the base of the trunk: they are roots that hold the tree up."
+        },
+        {
+          "foto": "ceiba-corteza",
+          "pie": "Conical prickles on the trunk."
+        },
+        {
+          "foto": "ceiba-hoja",
+          "pie": "Fan-shaped leaf with 5 to 9 leaflets."
+        },
+        {
+          "foto": "ceiba-flor",
+          "pie": "Night-blooming flowers."
+        },
+        {
+          "foto": "ceiba-fruto",
+          "pie": "Capsule fruit with silky fibres carried by the wind."
+        }
+      ]
     },
-    {
-     "etiqueta": "2 years",
-     "titulo": "Leaves that fold at dusk",
-     "texto": "Its compound leaves close at nightfall and when rain is coming. It is one of the first things you notice, and it has earned the samán a reputation as the sleepy tree.",
-     "dato": "2 m · the height of a door",
-     "marcas": [
-      "Leaves that fold at dusk"
-     ]
-    },
-    {
-     "etiqueta": "5 years",
-     "titulo": "Learning to open up",
-     "texto": "Instead of growing ever upward, it starts to spread its branches sideways in search of light. Its silhouette changes from a stick to an umbrella.",
-     "dato": "6 m · a two-storey building",
-     "marcas": [
-      "Branches opening to the sides"
-     ]
-    },
-    {
-     "etiqueta": "15 years",
-     "titulo": "Shade becomes a place",
-     "texto": "The crown already covers dozens of square metres. Underneath, the temperature drops, the grass stays moister and people and animals find rest.",
-     "dato": "15 m · shade for about a hundred people",
-     "marcas": [
-      "A crown that gives shade",
-      "Short, sturdy trunk"
-     ]
-    },
-    {
-     "etiqueta": "Adult",
-     "titulo": "A home for other plants",
-     "texto": "Ferns, orchids and bromeliads grow on the thick branches. The crown can be wider than the tree is tall, sometimes about 40 metres across. Old samanes are often landmarks on roads and in squares.",
-     "dato": "25 m tall · up to 40 m wide",
-     "marcas": [
-      "Bromeliads and orchids on the branches",
-      "Pink pompoms"
-     ]
+    "saman": {
+      "nombre": "Samán",
+      "otros": "Rain tree, monkeypod",
+      "frase": "The green umbrella of the road",
+      "audio_titulo": "Listen to the samán",
+      "audio": "audio/saman-en.m4a",
+      "lede": [
+        "The samán does not boast about height: it boasts about shade. Its crown spreads wider than it is tall, like an umbrella, which is why it has always been the tree of squares, roads and pastures.",
+        "At this station you will see how a thin stick becomes, in three decades, an open house for people, animals and plants."
+      ],
+      "etapas": [
+        {
+          "etiqueta": "Seedling",
+          "titulo": "A sweet pod, a hard seed",
+          "texto": "Its fruits are pods with sweet pulp that cattle and wildlife seek out. The seed is very hard and germinates better after passing through an animal's stomach or being scratched. As a legume, its roots partner with bacteria that help fix nitrogen in the soil.",
+          "dato": "0.3 m · barely above the grass",
+          "marcas": [
+            "Compound leaves from the start",
+            "Roots with nodules that fix nitrogen"
+          ]
+        },
+        {
+          "etiqueta": "2 years",
+          "titulo": "Leaves that fold at dusk",
+          "texto": "Its compound leaves close at nightfall and when rain is coming. It is one of the first things you notice, and it has earned the samán a reputation as the sleepy tree.",
+          "dato": "2 m · the height of a door",
+          "marcas": [
+            "Leaves that fold at dusk"
+          ]
+        },
+        {
+          "etiqueta": "5 years",
+          "titulo": "Learning to open up",
+          "texto": "Instead of growing ever upward, it starts to spread its branches sideways in search of light. Its silhouette changes from a stick to an umbrella.",
+          "dato": "6 m · a two-storey building",
+          "marcas": [
+            "Branches opening to the sides"
+          ]
+        },
+        {
+          "etiqueta": "15 years",
+          "titulo": "Shade becomes a place",
+          "texto": "The crown already covers dozens of square metres. Underneath, the temperature drops, the grass stays moister and people and animals find rest.",
+          "dato": "15 m · shade for about a hundred people",
+          "marcas": [
+            "A crown that gives shade",
+            "Short, sturdy trunk"
+          ]
+        },
+        {
+          "etiqueta": "Adult",
+          "titulo": "A home for other plants",
+          "texto": "Ferns, orchids and bromeliads grow on the thick branches. The crown can be wider than the tree is tall, sometimes about 40 metres across. Old samanes are often landmarks on roads and in squares.",
+          "dato": "25 m tall · up to 40 m wide",
+          "marcas": [
+            "Bromeliads and orchids on the branches",
+            "Pink pompoms"
+          ]
+        }
+      ],
+      "ciencia": [
+        [
+          "Adult height",
+          "20–30 m"
+        ],
+        [
+          "Crown",
+          "Wider than tall, up to about 40 m"
+        ],
+        [
+          "Growth",
+          "Fast"
+        ],
+        [
+          "Soil",
+          "Fixes nitrogen; enriches it"
+        ],
+        [
+          "Leaves",
+          "Compound; fold at night"
+        ],
+        [
+          "Flowers",
+          "Pink pompoms with long stamens"
+        ],
+        [
+          "Associated fauna",
+          "Birds, bees, butterflies, epiphytes"
+        ],
+        [
+          "Habitat",
+          "Warm, open areas"
+        ]
+      ],
+      "ciencia_texto": "It belongs to the legume family, the same as beans. Its roots work with bacteria that take nitrogen from the air and leave it in the soil, which is why it is widely used in agroforestry systems and in pasture restoration.",
+      "visita": [
+        [
+          "What to look at",
+          "The thick branches: they often carry ferns, orchids and bromeliads that live on the tree without harming it."
+        ],
+        [
+          "When to come",
+          "Late in the afternoon, when the leaves start to fold."
+        ],
+        [
+          "Where to stand",
+          "Under the crown, next to the trunk, to see how it filters the light."
+        ]
+      ],
+      "comunidad_titulo": "The samán and the road",
+      "comunidad": [
+        "In many places the samán marks the spot where people stop to talk. Here we will gather the community's stories about the trees that line the road to the village.",
+        "This section will be completed with stories from the community, recorded with their consent."
+      ],
+      "transcripcion": "I am the samán. My shade is an open house: walkers, birds and even the plants that live on my branches rest here. When I grow up, the community will be able to sit under my crown and tell stories.",
+      "reconocer": [
+        {
+          "foto": "saman-habito",
+          "pie": "An umbrella-shaped crown, wider than it is tall."
+        },
+        {
+          "foto": "saman-corteza",
+          "pie": "A sturdy trunk with cracked bark."
+        },
+        {
+          "foto": "saman-hoja",
+          "pie": "Compound leaves that fold at dusk (open in this photo)."
+        },
+        {
+          "foto": "saman-flor",
+          "pie": "Pink and white pompoms with long stamens."
+        },
+        {
+          "foto": "saman-fruto",
+          "pie": "An open pod: hard seeds with sweet pulp between them."
+        },
+        {
+          "foto": "saman-epifitas",
+          "pie": "Thick branches carrying ferns and other plants that live on top."
+        }
+      ]
     }
-   ],
-   "ciencia": [
-    [
-     "Adult height",
-     "20–30 m"
-    ],
-    [
-     "Crown",
-     "Wider than tall, up to about 40 m"
-    ],
-    [
-     "Growth",
-     "Fast"
-    ],
-    [
-     "Soil",
-     "Fixes nitrogen; enriches it"
-    ],
-    [
-     "Leaves",
-     "Compound; fold at night"
-    ],
-    [
-     "Flowers",
-     "Pink pompoms with long stamens"
-    ],
-    [
-     "Associated fauna",
-     "Birds, bees, butterflies, epiphytes"
-    ],
-    [
-     "Habitat",
-     "Warm, open areas"
-    ]
-   ],
-   "ciencia_texto": "It belongs to the legume family, the same as beans. Its roots work with bacteria that take nitrogen from the air and leave it in the soil, which is why it is widely used in agroforestry systems and in pasture restoration.",
-   "visita": [
-    [
-     "What to look at",
-     "The thick branches: they often carry ferns, orchids and bromeliads that live on the tree without harming it."
-    ],
-    [
-     "When to come",
-     "Late in the afternoon, when the leaves start to fold."
-    ],
-    [
-     "Where to stand",
-     "Under the crown, next to the trunk, to see how it filters the light."
-    ]
-   ],
-   "comunidad_titulo": "The samán and the road",
-   "comunidad": [
-    "In many places the samán marks the spot where people stop to talk. Here we will gather the community's stories about the trees that line the road to the village.",
-    "This section will be completed with stories from the community, recorded with their consent."
-   ],
-   "transcripcion": "I am the samán. My shade is an open house: walkers, birds and even the plants that live on my branches rest here. When I grow up, the community will be able to sit under my crown and tell stories."
   }
- }
 }

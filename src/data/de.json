@@ -1,256 +1,308 @@
 {
- "sendero": {
-  "titular": "Ein Wald, den alle gemeinsam pflanzen",
-  "intro": "Drei Hektar, auf denen die Gemeinde Camupa einheimische Arten pflanzt. Jede Station des Wegs hat einen QR-Code: Scanne ihn, um zu sehen, wie der Baum vor dir wachsen wird, sein Datenblatt zu lesen und seine Geschichte zu hören.",
-  "pasos": [
-   [
-    "Herunterladen",
-    "Tippe am Eingang auf «Offline» und speichere den Weg auf deinem Handy."
-   ],
-   [
-    "Scannen",
-    "Jedes Schild hat einen QR-Code, der die Seite seiner Art öffnet."
-   ],
-   [
-    "Zuhören",
-    "Höre mit Kopfhörern die Geschichte des Baumes, während du ihn ansiehst."
-   ]
-  ]
- },
- "aviso": "Beispielinhalt für den Prototyp. Daten und Texte müssen noch mit dem Fachteam und der Gemeinde abgestimmt werden.",
- "especies": {
-  "ceiba": {
-   "nombre": "Ceiba",
-   "otros": "Kapokbaum, Wollbaum",
-   "frase": "Der Riese, der den Wald trägt",
-   "audio_titulo": "Höre der Ceiba zu",
-   "audio": "audio/ceiba-de.m4a",
-   "lede": [
-    "Die Ceiba ist einer der höchsten Bäume des amerikanischen Tropenwaldes. Ihre Krone ragt über das übrige Kronendach hinaus und dient Vögeln, Fledermäusen und Insekten, die kaum je zum Boden hinabkommen, als Aussichtspunkt und Zuflucht.",
-    "Hier haben wir sie klein gepflanzt, so groß wie eine Hand. Scrolle durch diesen Bildschirm und sieh ihr vierzig Jahre lang beim Wachsen zu; die Zeichnung zeigt ihre wirkliche Höhe neben einer 1,70 m großen Person."
-   ],
-   "etapas": [
-    {
-     "etiqueta": "Keimling",
-     "titulo": "Ein Samen, den der Wind trug",
-     "texto": "Jede Frucht enthält Hunderte Samen, umhüllt von seidigen Fasern, ähnlich wie Baumwolle, die der Wind weit verteilt. Einer von ihnen kam in die Baumschule und ist heute ein etwa 40 Zentimeter hoher Keimling, der fast seine ganze Energie in die Wurzel steckt.",
-     "dato": "0,4 m · passt in eine Hand",
-     "marcas": [
-      "Zwei Keimblätter",
-      "Eine Wurzel, die schon Wasser sucht"
-     ]
-    },
-    {
-     "etiqueta": "2 Jahre",
-     "titulo": "Der Stamm bewaffnet sich mit Stacheln",
-     "texto": "Junge Stämme sind oft mit spitzen Kegeln bedeckt, die Pflanzenfresser abschrecken. Mit Licht und Wasser wächst sie schnell: Sie kann mehr als einen Meter pro Jahr zulegen.",
-     "dato": "2,5 m · schon höher als eine Tür",
-     "marcas": [
-      "Kegelförmige Stacheln am Stamm"
-     ]
-    },
-    {
-     "etiqueta": "5 Jahre",
-     "titulo": "Erste Äste in Etagen",
-     "texto": "Waagerechte Äste entstehen in Stockwerken. Ihr Schatten schützt bereits andere Keimlinge vor starker Sonne: Die Ceiba ist eine Pionierart, eine der ersten, die offenes Gelände bedecken.",
-     "dato": "8 m · ein dreistöckiges Gebäude",
-     "marcas": [
-      "Äste in waagerechten Etagen",
-      "Junge Krone"
-     ]
-    },
-    {
-     "etiqueta": "15 Jahre",
-     "titulo": "Sie überragt den Wald",
-     "texto": "Am Stammfuß bilden sich Brettwurzeln, hölzerne Flügel, die sie in weichem Boden verankern. In diesem Alter kann sie zum ersten Mal blühen; ihre Blüten öffnen sich nachts und werden von Fledermäusen besucht.",
-     "dato": "22 m · ein siebenstöckiges Gebäude",
-     "marcas": [
-      "Brettwurzeln",
-      "Fächerblätter mit 5 bis 9 Fiederblättchen"
-     ]
-    },
-    {
-     "etiqueta": "Erwachsen",
-     "titulo": "Ein Baum, der andere trägt",
-     "texto": "Ihre ausladende Krone beherbergt Bromelien, Orchideen, Vögel und kleine Säugetiere. In vielen Gemeinden ist sie Treffpunkt und Ort der Erinnerung. Sie kann mehr als ein Jahrhundert alt werden.",
-     "dato": "40 m oder mehr · manche Exemplare werden über 60 m hoch",
-     "marcas": [
-      "Krone über dem Kronendach des Waldes",
-      "Nachtblühende Blüten"
-     ]
-    }
-   ],
-   "ciencia": [
-    [
-     "Endhöhe",
-     "30–60 m"
-    ],
-    [
-     "Wachstum",
-     "Sehr schnell in den ersten Jahren"
-    ],
-    [
-     "Blüte",
-     "In der Trockenzeit; Nachtblüten"
-    ],
-    [
-     "Bestäuber",
-     "Fledermäuse, Nachtfalter, Bienen"
-    ],
-    [
-     "Verbreitung",
-     "Wind, durch seidige Fasern"
-    ],
-    [
-     "Lebensraum",
-     "Feuchter und trockener Tropenwald"
-    ],
-    [
-     "Wurzeln",
-     "Brettwurzeln bei erwachsenen Bäumen"
-    ],
-    [
-     "Ökologische Rolle",
-     "Pionier; Zuflucht im Kronendach"
+  "sendero": {
+    "titular": "Ein Wald, den alle gemeinsam pflanzen",
+    "intro": "Drei Hektar, auf denen die Gemeinde Camupa einheimische Arten pflanzt. Jede Station des Wegs hat einen QR-Code: Scanne ihn, um zu sehen, wie der Baum vor dir wachsen wird, sein Datenblatt zu lesen und seine Geschichte zu hören.",
+    "pasos": [
+      [
+        "Herunterladen",
+        "Tippe am Eingang auf «Offline» und speichere den Weg auf deinem Handy."
+      ],
+      [
+        "Scannen",
+        "Jedes Schild hat einen QR-Code, der die Seite seiner Art öffnet."
+      ],
+      [
+        "Zuhören",
+        "Höre mit Kopfhörern die Geschichte des Baumes, während du ihn ansiehst."
+      ]
     ]
-   ],
-   "ciencia_texto": "Sie gehört zur Familie der Malvengewächse, wie Kakao und Balsa. Sie ist eine Pionierart: Sie besiedelt Lichtungen und offenes Gelände und bereitet durch ihr schnelles Wachstum Schatten und Feuchtigkeit vor, damit sich darunter andere Waldarten ansiedeln können.",
-   "visita": [
-    [
-     "Worauf achten",
-     "Auf die Flügel am Stammfuß: Es sind Wurzeln, die den Baum stützen. Suche bei jungen Bäumen auch nach Kegeln oder Stacheln."
-    ],
-    [
-     "Wann kommen",
-     "In der Trockenzeit sieht man eher Blüten und geöffnete Früchte."
-    ],
-    [
-     "Wo stehen",
-     "Etwa fünf Meter vom Stamm entfernt, um Stamm und Krone zusammen zu sehen."
-    ]
-   ],
-   "comunidad_titulo": "Die Ceiba und Camupa",
-   "comunidad": [
-    "Für viele Gemeinden ist die Ceiba ein heiliger Baum und ein Treffpunkt. Hier erzählen wir, was sie für Camupa bedeutet, wer sie gepflanzt hat und was man über sie sagt.",
-    "Dieser Abschnitt wird mit Erzählungen der Gemeinde ergänzt, die mit deren Einverständnis aufgenommen werden."
-   ],
-   "transcripcion": "Hallo, ich bin die Ceiba. Heute bin ich nur wenige Zentimeter groß, aber in vierzig Jahren sieht man meine Krone schon von Weitem. In Camupa haben mich die Hände der Gemeinde gepflanzt, und jedes Mal, wenn ein Kind mich gießt, werden meine Wurzeln stärker."
   },
-  "saman": {
-   "nombre": "Samán",
-   "otros": "Regenbaum",
-   "frase": "Der grüne Schirm am Weg",
-   "audio_titulo": "Höre dem Samán zu",
-   "audio": "audio/saman-de.m4a",
-   "lede": [
-    "Der Samán prahlt nicht mit Höhe, sondern mit Schatten. Seine Krone ist breiter als hoch, wie ein Schirm, und deshalb war er immer der Baum der Plätze, Wege und Weiden.",
-    "An dieser Station siehst du, wie aus einem dünnen Stock in drei Jahrzehnten ein offenes Haus für Menschen, Tiere und Pflanzen wird."
-   ],
-   "etapas": [
-    {
-     "etiqueta": "Keimling",
-     "titulo": "Eine süße Hülse, ein harter Samen",
-     "texto": "Seine Früchte sind Hülsen mit süßem Fruchtfleisch, das Vieh und Wildtiere suchen. Der Samen ist sehr hart und keimt besser, nachdem er den Magen eines Tieres passiert hat oder angeritzt wurde. Als Hülsenfrüchtler gehen seine Wurzeln eine Partnerschaft mit Bakterien ein, die Stickstoff im Boden binden.",
-     "dato": "0,3 m · kaum über dem Gras",
-     "marcas": [
-      "Gefiederte Blätter von Anfang an",
-      "Wurzeln mit Knöllchen, die Stickstoff binden"
-     ]
+  "aviso": "Beispielinhalt für den Prototyp. Daten und Texte müssen noch mit dem Fachteam und der Gemeinde abgestimmt werden.",
+  "especies": {
+    "ceiba": {
+      "nombre": "Ceiba",
+      "otros": "Kapokbaum, Wollbaum",
+      "frase": "Der Riese, der den Wald trägt",
+      "audio_titulo": "Höre der Ceiba zu",
+      "audio": "audio/ceiba-de.m4a",
+      "lede": [
+        "Die Ceiba ist einer der höchsten Bäume des amerikanischen Tropenwaldes. Ihre Krone ragt über das übrige Kronendach hinaus und dient Vögeln, Fledermäusen und Insekten, die kaum je zum Boden hinabkommen, als Aussichtspunkt und Zuflucht.",
+        "Hier haben wir sie klein gepflanzt, so groß wie eine Hand. Scrolle durch diesen Bildschirm und sieh ihr vierzig Jahre lang beim Wachsen zu; die Zeichnung zeigt ihre wirkliche Höhe neben einer 1,70 m großen Person."
+      ],
+      "etapas": [
+        {
+          "etiqueta": "Keimling",
+          "titulo": "Ein Samen, den der Wind trug",
+          "texto": "Jede Frucht enthält Hunderte Samen, umhüllt von seidigen Fasern, ähnlich wie Baumwolle, die der Wind weit verteilt. Einer von ihnen kam in die Baumschule und ist heute ein etwa 40 Zentimeter hoher Keimling, der fast seine ganze Energie in die Wurzel steckt.",
+          "dato": "0,4 m · passt in eine Hand",
+          "marcas": [
+            "Zwei Keimblätter",
+            "Eine Wurzel, die schon Wasser sucht"
+          ]
+        },
+        {
+          "etiqueta": "2 Jahre",
+          "titulo": "Der Stamm bewaffnet sich mit Stacheln",
+          "texto": "Junge Stämme sind oft mit spitzen Kegeln bedeckt, die Pflanzenfresser abschrecken. Mit Licht und Wasser wächst sie schnell: Sie kann mehr als einen Meter pro Jahr zulegen.",
+          "dato": "2,5 m · schon höher als eine Tür",
+          "marcas": [
+            "Kegelförmige Stacheln am Stamm"
+          ]
+        },
+        {
+          "etiqueta": "5 Jahre",
+          "titulo": "Erste Äste in Etagen",
+          "texto": "Waagerechte Äste entstehen in Stockwerken. Ihr Schatten schützt bereits andere Keimlinge vor starker Sonne: Die Ceiba ist eine Pionierart, eine der ersten, die offenes Gelände bedecken.",
+          "dato": "8 m · ein dreistöckiges Gebäude",
+          "marcas": [
+            "Äste in waagerechten Etagen",
+            "Junge Krone"
+          ]
+        },
+        {
+          "etiqueta": "15 Jahre",
+          "titulo": "Sie überragt den Wald",
+          "texto": "Am Stammfuß bilden sich Brettwurzeln, hölzerne Flügel, die sie in weichem Boden verankern. In diesem Alter kann sie zum ersten Mal blühen; ihre Blüten öffnen sich nachts und werden von Fledermäusen besucht.",
+          "dato": "22 m · ein siebenstöckiges Gebäude",
+          "marcas": [
+            "Brettwurzeln",
+            "Fächerblätter mit 5 bis 9 Fiederblättchen"
+          ]
+        },
+        {
+          "etiqueta": "Erwachsen",
+          "titulo": "Ein Baum, der andere trägt",
+          "texto": "Ihre ausladende Krone beherbergt Bromelien, Orchideen, Vögel und kleine Säugetiere. In vielen Gemeinden ist sie Treffpunkt und Ort der Erinnerung. Sie kann mehr als ein Jahrhundert alt werden.",
+          "dato": "40 m oder mehr · manche Exemplare werden über 60 m hoch",
+          "marcas": [
+            "Krone über dem Kronendach des Waldes",
+            "Nachtblühende Blüten"
+          ]
+        }
+      ],
+      "ciencia": [
+        [
+          "Endhöhe",
+          "30–60 m"
+        ],
+        [
+          "Wachstum",
+          "Sehr schnell in den ersten Jahren"
+        ],
+        [
+          "Blüte",
+          "In der Trockenzeit; Nachtblüten"
+        ],
+        [
+          "Bestäuber",
+          "Fledermäuse, Nachtfalter, Bienen"
+        ],
+        [
+          "Verbreitung",
+          "Wind, durch seidige Fasern"
+        ],
+        [
+          "Lebensraum",
+          "Feuchter und trockener Tropenwald"
+        ],
+        [
+          "Wurzeln",
+          "Brettwurzeln bei erwachsenen Bäumen"
+        ],
+        [
+          "Ökologische Rolle",
+          "Pionier; Zuflucht im Kronendach"
+        ]
+      ],
+      "ciencia_texto": "Sie gehört zur Familie der Malvengewächse, wie Kakao und Balsa. Sie ist eine Pionierart: Sie besiedelt Lichtungen und offenes Gelände und bereitet durch ihr schnelles Wachstum Schatten und Feuchtigkeit vor, damit sich darunter andere Waldarten ansiedeln können.",
+      "visita": [
+        [
+          "Worauf achten",
+          "Auf die Flügel am Stammfuß: Es sind Wurzeln, die den Baum stützen. Suche bei jungen Bäumen auch nach Kegeln oder Stacheln."
+        ],
+        [
+          "Wann kommen",
+          "In der Trockenzeit sieht man eher Blüten und geöffnete Früchte."
+        ],
+        [
+          "Wo stehen",
+          "Etwa fünf Meter vom Stamm entfernt, um Stamm und Krone zusammen zu sehen."
+        ]
+      ],
+      "comunidad_titulo": "Die Ceiba und Camupa",
+      "comunidad": [
+        "Für viele Gemeinden ist die Ceiba ein heiliger Baum und ein Treffpunkt. Hier erzählen wir, was sie für Camupa bedeutet, wer sie gepflanzt hat und was man über sie sagt.",
+        "Dieser Abschnitt wird mit Erzählungen der Gemeinde ergänzt, die mit deren Einverständnis aufgenommen werden."
+      ],
+      "transcripcion": "Hallo, ich bin die Ceiba. Heute bin ich nur wenige Zentimeter groß, aber in vierzig Jahren sieht man meine Krone schon von Weitem. In Camupa haben mich die Hände der Gemeinde gepflanzt, und jedes Mal, wenn ein Kind mich gießt, werden meine Wurzeln stärker.",
+      "reconocer": [
+        {
+          "foto": "ceiba-habito",
+          "pie": "Sehr breite Krone und ausladende Wurzeln am Stammfuß."
+        },
+        {
+          "foto": "ceiba-raices",
+          "pie": "Die Flügel am Stammfuß: Wurzeln, die den Baum stützen."
+        },
+        {
+          "foto": "ceiba-corteza",
+          "pie": "Kegelförmige Stacheln am Stamm."
+        },
+        {
+          "foto": "ceiba-hoja",
+          "pie": "Gefingertes Blatt mit 5 bis 9 Blättchen."
+        },
+        {
+          "foto": "ceiba-flor",
+          "pie": "Nachtblüten."
+        },
+        {
+          "foto": "ceiba-fruto",
+          "pie": "Kapselfrucht mit seidigen Fasern, die der Wind trägt."
+        }
+      ]
     },
-    {
-     "etiqueta": "2 Jahre",
-     "titulo": "Blätter, die sich am Abend falten",
-     "texto": "Seine gefiederten Blätter schließen sich bei Einbruch der Nacht und wenn Regen naht. Das fällt als Erstes ins Auge und hat dem Samán den Ruf des schläfrigen Baumes eingetragen.",
-     "dato": "2 m · die Höhe einer Tür",
-     "marcas": [
-      "Blätter, die sich am Abend falten"
-     ]
-    },
-    {
-     "etiqueta": "5 Jahre",
-     "titulo": "Er lernt, sich zu öffnen",
-     "texto": "Statt immer weiter nach oben zu wachsen, breitet er seine Äste auf der Suche nach Licht zur Seite aus. Seine Silhouette wandelt sich vom Stock zum Schirm.",
-     "dato": "6 m · ein zweistöckiges Gebäude",
-     "marcas": [
-      "Äste, die sich zur Seite öffnen"
-     ]
-    },
-    {
-     "etiqueta": "15 Jahre",
-     "titulo": "Schatten wird zum Ort",
-     "texto": "Die Krone bedeckt schon Dutzende Quadratmeter. Darunter sinkt die Temperatur, das Gras bleibt feuchter und Menschen und Tiere finden Ruhe.",
-     "dato": "15 m · Schatten für etwa hundert Menschen",
-     "marcas": [
-      "Eine Krone, die Schatten spendet",
-      "Kurzer, kräftiger Stamm"
-     ]
-    },
-    {
-     "etiqueta": "Erwachsen",
-     "titulo": "Heimat für andere Pflanzen",
-     "texto": "Auf den dicken Ästen wachsen Farne, Orchideen und Bromelien. Die Krone kann breiter als der Baum hoch ist sein, manchmal etwa 40 Meter. Alte Samanes sind oft Wahrzeichen von Wegen und Plätzen.",
-     "dato": "25 m hoch · bis zu 40 m breit",
-     "marcas": [
-      "Bromelien und Orchideen auf den Ästen",
-      "Rosa Puderquasten"
-     ]
+    "saman": {
+      "nombre": "Samán",
+      "otros": "Regenbaum",
+      "frase": "Der grüne Schirm am Weg",
+      "audio_titulo": "Höre dem Samán zu",
+      "audio": "audio/saman-de.m4a",
+      "lede": [
+        "Der Samán prahlt nicht mit Höhe, sondern mit Schatten. Seine Krone ist breiter als hoch, wie ein Schirm, und deshalb war er immer der Baum der Plätze, Wege und Weiden.",
+        "An dieser Station siehst du, wie aus einem dünnen Stock in drei Jahrzehnten ein offenes Haus für Menschen, Tiere und Pflanzen wird."
+      ],
+      "etapas": [
+        {
+          "etiqueta": "Keimling",
+          "titulo": "Eine süße Hülse, ein harter Samen",
+          "texto": "Seine Früchte sind Hülsen mit süßem Fruchtfleisch, das Vieh und Wildtiere suchen. Der Samen ist sehr hart und keimt besser, nachdem er den Magen eines Tieres passiert hat oder angeritzt wurde. Als Hülsenfrüchtler gehen seine Wurzeln eine Partnerschaft mit Bakterien ein, die Stickstoff im Boden binden.",
+          "dato": "0,3 m · kaum über dem Gras",
+          "marcas": [
+            "Gefiederte Blätter von Anfang an",
+            "Wurzeln mit Knöllchen, die Stickstoff binden"
+          ]
+        },
+        {
+          "etiqueta": "2 Jahre",
+          "titulo": "Blätter, die sich am Abend falten",
+          "texto": "Seine gefiederten Blätter schließen sich bei Einbruch der Nacht und wenn Regen naht. Das fällt als Erstes ins Auge und hat dem Samán den Ruf des schläfrigen Baumes eingetragen.",
+          "dato": "2 m · die Höhe einer Tür",
+          "marcas": [
+            "Blätter, die sich am Abend falten"
+          ]
+        },
+        {
+          "etiqueta": "5 Jahre",
+          "titulo": "Er lernt, sich zu öffnen",
+          "texto": "Statt immer weiter nach oben zu wachsen, breitet er seine Äste auf der Suche nach Licht zur Seite aus. Seine Silhouette wandelt sich vom Stock zum Schirm.",
+          "dato": "6 m · ein zweistöckiges Gebäude",
+          "marcas": [
+            "Äste, die sich zur Seite öffnen"
+          ]
+        },
+        {
+          "etiqueta": "15 Jahre",
+          "titulo": "Schatten wird zum Ort",
+          "texto": "Die Krone bedeckt schon Dutzende Quadratmeter. Darunter sinkt die Temperatur, das Gras bleibt feuchter und Menschen und Tiere finden Ruhe.",
+          "dato": "15 m · Schatten für etwa hundert Menschen",
+          "marcas": [
+            "Eine Krone, die Schatten spendet",
+            "Kurzer, kräftiger Stamm"
+          ]
+        },
+        {
+          "etiqueta": "Erwachsen",
+          "titulo": "Heimat für andere Pflanzen",
+          "texto": "Auf den dicken Ästen wachsen Farne, Orchideen und Bromelien. Die Krone kann breiter als der Baum hoch ist sein, manchmal etwa 40 Meter. Alte Samanes sind oft Wahrzeichen von Wegen und Plätzen.",
+          "dato": "25 m hoch · bis zu 40 m breit",
+          "marcas": [
+            "Bromelien und Orchideen auf den Ästen",
+            "Rosa Puderquasten"
+          ]
+        }
+      ],
+      "ciencia": [
+        [
+          "Endhöhe",
+          "20–30 m"
+        ],
+        [
+          "Krone",
+          "Breiter als hoch, bis etwa 40 m"
+        ],
+        [
+          "Wachstum",
+          "Schnell"
+        ],
+        [
+          "Boden",
+          "Bindet Stickstoff; reichert ihn an"
+        ],
+        [
+          "Blätter",
+          "Gefiedert; falten sich nachts"
+        ],
+        [
+          "Blüten",
+          "Rosa Puderquasten mit langen Staubfäden"
+        ],
+        [
+          "Zugehörige Fauna",
+          "Vögel, Bienen, Schmetterlinge, Aufsitzerpflanzen"
+        ],
+        [
+          "Lebensraum",
+          "Warme, offene Gebiete"
+        ]
+      ],
+      "ciencia_texto": "Er gehört zur Familie der Hülsenfrüchtler, wie die Bohnen. Seine Wurzeln arbeiten mit Bakterien zusammen, die Stickstoff aus der Luft aufnehmen und im Boden hinterlassen; deshalb wird er viel in der Agroforstwirtschaft und bei der Wiederherstellung von Weiden eingesetzt.",
+      "visita": [
+        [
+          "Worauf achten",
+          "Auf die dicken Äste: Sie tragen oft Farne, Orchideen und Bromelien, die auf dem Baum leben, ohne ihm zu schaden."
+        ],
+        [
+          "Wann kommen",
+          "Am späten Nachmittag, wenn die Blätter sich zu falten beginnen."
+        ],
+        [
+          "Wo stehen",
+          "Unter der Krone, neben dem Stamm, um zu sehen, wie sie das Licht filtert."
+        ]
+      ],
+      "comunidad_titulo": "Der Samán und der Weg",
+      "comunidad": [
+        "An vielen Orten markiert der Samán die Stelle, an der die Leute stehen bleiben, um zu plaudern. Hier sammeln wir die Geschichten der Gemeinde über die Bäume, die den Weg zum Dorf säumen.",
+        "Dieser Abschnitt wird mit Erzählungen der Gemeinde ergänzt, die mit deren Einverständnis aufgenommen werden."
+      ],
+      "transcripcion": "Ich bin der Samán. Mein Schatten ist ein offenes Haus: Hier ruhen Wanderer, Vögel und sogar die Pflanzen, die auf meinen Ästen leben. Wenn ich groß bin, kann die Gemeinde unter meiner Krone sitzen und Geschichten erzählen.",
+      "reconocer": [
+        {
+          "foto": "saman-habito",
+          "pie": "Schirmförmige Krone, breiter als hoch."
+        },
+        {
+          "foto": "saman-corteza",
+          "pie": "Kräftiger Stamm mit rissiger Rinde."
+        },
+        {
+          "foto": "saman-hoja",
+          "pie": "Zusammengesetzte Blätter, die sich abends falten (auf dem Foto offen)."
+        },
+        {
+          "foto": "saman-flor",
+          "pie": "Rosa-weiße Puschel mit langen Staubfäden."
+        },
+        {
+          "foto": "saman-fruto",
+          "pie": "Geöffnete Hülse: harte Samen, dazwischen süßes Fruchtfleisch."
+        },
+        {
+          "foto": "saman-epifitas",
+          "pie": "Dicke Äste mit Farnen und anderen Pflanzen, die oben darauf leben."
+        }
+      ]
     }
-   ],
-   "ciencia": [
-    [
-     "Endhöhe",
-     "20–30 m"
-    ],
-    [
-     "Krone",
-     "Breiter als hoch, bis etwa 40 m"
-    ],
-    [
-     "Wachstum",
-     "Schnell"
-    ],
-    [
-     "Boden",
-     "Bindet Stickstoff; reichert ihn an"
-    ],
-    [
-     "Blätter",
-     "Gefiedert; falten sich nachts"
-    ],
-    [
-     "Blüten",
-     "Rosa Puderquasten mit langen Staubfäden"
-    ],
-    [
-     "Zugehörige Fauna",
-     "Vögel, Bienen, Schmetterlinge, Aufsitzerpflanzen"
-    ],
-    [
-     "Lebensraum",
-     "Warme, offene Gebiete"
-    ]
-   ],
-   "ciencia_texto": "Er gehört zur Familie der Hülsenfrüchtler, wie die Bohnen. Seine Wurzeln arbeiten mit Bakterien zusammen, die Stickstoff aus der Luft aufnehmen und im Boden hinterlassen; deshalb wird er viel in der Agroforstwirtschaft und bei der Wiederherstellung von Weiden eingesetzt.",
-   "visita": [
-    [
-     "Worauf achten",
-     "Auf die dicken Äste: Sie tragen oft Farne, Orchideen und Bromelien, die auf dem Baum leben, ohne ihm zu schaden."
-    ],
-    [
-     "Wann kommen",
-     "Am späten Nachmittag, wenn die Blätter sich zu falten beginnen."
-    ],
-    [
-     "Wo stehen",
-     "Unter der Krone, neben dem Stamm, um zu sehen, wie sie das Licht filtert."
-    ]
-   ],
-   "comunidad_titulo": "Der Samán und der Weg",
-   "comunidad": [
-    "An vielen Orten markiert der Samán die Stelle, an der die Leute stehen bleiben, um zu plaudern. Hier sammeln wir die Geschichten der Gemeinde über die Bäume, die den Weg zum Dorf säumen.",
-    "Dieser Abschnitt wird mit Erzählungen der Gemeinde ergänzt, die mit deren Einverständnis aufgenommen werden."
-   ],
-   "transcripcion": "Ich bin der Samán. Mein Schatten ist ein offenes Haus: Hier ruhen Wanderer, Vögel und sogar die Pflanzen, die auf meinen Ästen leben. Wenn ich groß bin, kann die Gemeinde unter meiner Krone sitzen und Geschichten erzählen."
   }
- }
 }

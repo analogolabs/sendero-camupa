@@ -55,6 +55,10 @@ self.addEventListener('fetch', e => {
       return hit;
     }
     try { return await fetch(req); }
-    catch { return Response.error(); }
+    catch {
+      // sin señal y sin la foto grande guardada: sirve la pequeña, que va en el precaché
+      if (/\/fotos\/.+-960\.webp$/.test(url.pathname)) { const chica = await c.match(url.pathname.replace(/-960\.webp$/, '-480.webp')); if (chica) return chica; }
+      return Response.error();
+    }
   })());
 });

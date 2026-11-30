@@ -24,7 +24,8 @@ ok(await mb.count() === 1 && bb.width >= 47.5 && bb.height >= 47.5, `marca tocab
 await mb.tap(); await p.waitForTimeout(250);
 ok(await mb.getAttribute('aria-expanded') === 'true' && await p.locator('#nota').isVisible() && (await p.locator('#nota').textContent()).length > 3, 'tocar la marca abre su nota corta anclada');
 const nb = await p.locator('#nota').boundingBox();
-ok(nb.x >= 0 && nb.x + nb.width <= 390 - 40, 'la nota cabe en pantalla y no tapa el riel');
+const rb = await p.locator('#rail').boundingBox();
+ok(nb.x >= 0 && nb.x + nb.width <= 390 && nb.y + nb.height <= rb.y + 1, 'la nota cabe en pantalla y no tapa el riel');
 await p.keyboard.press('Escape'); await p.waitForTimeout(150);
 ok(!(await p.locator('#nota').isVisible()) && await mb.getAttribute('aria-expanded') === 'false', 'Esc cierra la nota');
 await mb.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
@@ -73,13 +74,17 @@ ok((await p.locator('#aud').textContent()).includes('2 de 2'), 'estado: ' + awai
 offlineWin = true; await ctx.setOffline(true);
 await p.goto('http://localhost:4173/e/ceiba/?est=1'); await p.waitForTimeout(1500);
 ok((await p.locator('h1').first().textContent()) === 'Ceiba', 'SIN RED: la ficha del QR abre desde caché');
-// En la emulación navigator.onLine sigue en true: la prueba exige que el indicador se confirme por la petición ligera, no por el evento
-ok(await p.evaluate(() => navigator.onLine) === true, 'premisa: en la emulación navigator.onLine sigue en true (el indicador depende del sondeo)');
+// según la versión de Chromium la emulación sin red cambia o no navigator.onLine; el indicador debe acertar en ambos casos
+console.log('· navigator.onLine sin red en esta emulación: ' + await p.evaluate(() => navigator.onLine));
 ok(await p.evaluate(() => document.getElementById('net').dataset.s) === 'sin', 'indicador «Sin señal» visible al recargar con la cáscara del service worker');
 await p.click('.slide.intro .js-play'); await p.waitForTimeout(1500);
 ok(await p.evaluate(() => { const a = document.getElementById('au'); return !a.paused && a.currentTime > 0; }), 'SIN RED: el audio suena desde caché');
 await p.goto('http://localhost:4173/mapa/'); await p.waitForTimeout(900);
 ok(await p.locator('.est').count() === 2, 'SIN RED: el mapa abre');
+await p.goto('http://localhost:4173/e/saman/'); await p.waitForTimeout(1200);
+const fotosOff = await p.evaluate(async () => { const l = [...document.querySelectorAll('.fotos img, .detalle img')]; l.forEach(i => { i.loading = 'eager'; i.closest('[hidden]'); }); await Promise.all(l.map(i => i.decode().catch(() => {}))); return [l.length, l.filter(i => i.naturalWidth > 0).length]; });
+ok(fotosOff[0] > 0 && fotosOff[0] === fotosOff[1], `SIN RED: las fotos se ven (${fotosOff[1]} de ${fotosOff[0]})`);
+ok(await p.evaluate(() => !!document.querySelector('.capa.activa svg')), 'SIN RED: la ilustración de la escena se ve');
 await ctx.setOffline(false); 
 await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(800);
 offlineWin = false;
@@ -90,6 +95,67 @@ console.log(errs.length ? 'ERRORES: ' + errs.join(' | ') : 'sin errores de conso
 const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-CO', reducedMotion: 'reduce' });
 await c2.addInitScript(() => localStorage.setItem('sc-franja', '1'));
 const q = await c2.newPage(); await q.goto('http://localhost:4173/e/ceiba/'); await q.waitForTimeout(1200);
+ok(await q.evaluate(() => document.querySelectorAll('.escena .capa.activa svg').length === 6), 'movimiento reducido: cada etapa muestra su ilustración quieta');
 ok(await q.evaluate(() => document.body.classList.contains('reduce') && getComputedStyle(document.querySelector('.slide[data-i="3"]')).visibility === 'visible'), 'movimiento reducido: etapas apiladas, sin escena fija');
 if (process.argv[2]) await q.screenshot({ path: process.argv[2] + '/m-reduce.png' });
+
+/* ---------- revisión por tamaños e idiomas ---------- */
+const datos = await (await fetch('http://localhost:4173/data/especies.json')).json();
+const objetivos = () => [...document.querySelectorAll('a[href],button,summary,input')].filter(e => {
+  const s = getComputedStyle(e), r = e.getBoundingClientRect();
+  // se exceptúan los enlaces dentro de una frase (WCAG 2.5.8) y lo que no se ve
+  return r.width > 1 && s.visibility !== 'hidden' && !e.closest('.skip, .sr') && !e.classList.contains('skip') && (r.width < 47.5 || r.height < 47.5);
+}).map(e => `${e.className || e.tagName}«${e.textContent.trim().slice(0, 18)}» ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
+for (const [w, h] of [[360, 640], [390, 844], [1180, 820], [1366, 800]]) for (const lang of ['es', 'en', 'de']) {
+  const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900 });
+  await c.addInitScript(l => { localStorage.setItem('sc-franja', '1'); localStorage.setItem('sc-lang', l); }, lang);
+  const pg = await c.newPage(), malos = [], chicos = new Set(), pe = [];
+  pg.on('pageerror', e => pe.push(e.message));
+  for (const sp of ['ceiba', 'saman']) {
+    await pg.goto(`http://localhost:4173/e/${sp}/`); await pg.waitForTimeout(700);
+    const n = await pg.evaluate(() => +document.querySelector('#story').style.getPropertyValue('--n'));
+    const trad = lang === 'es' ? null : await (await fetch(`http://localhost:4173/data/${lang}.json`)).json();
+    for (let i = 0; i < n; i++) {
+      await pg.evaluate(([i, n]) => { const s = document.querySelector('#story'), pin = s.querySelector('.pin'); scrollTo(0, scrollY + s.getBoundingClientRect().top - document.querySelector('.top').offsetHeight + (s.offsetHeight - pin.offsetHeight) * i / (n - 1) + (i ? 1 : -1)); }, [i, n]);
+      await pg.waitForTimeout(i ? 120 : 250);
+      const r = await pg.evaluate(() => {
+        const pin = document.querySelector('.pin'), s = pin.querySelector('.slide.on'), foto = pin.classList.contains('en-foto'), intro = pin.classList.contains('en-intro');
+        const copia = pin.querySelector('.copy'), vis = s && getComputedStyle(copia).visibility !== 'hidden';
+        const pr = pin.getBoundingClientRect(), cortes = [];
+        if (vis && s.scrollHeight > s.clientHeight + 2) cortes.push(`texto cortado ${s.scrollHeight}>${s.clientHeight}`);
+        for (const el of pin.querySelectorAll('.cab, .rail, .copy, .detalle:not([hidden]) figcaption')) { const x = el.getBoundingClientRect(); if (x.height && getComputedStyle(el).visibility !== 'hidden' && (x.bottom > pr.bottom + 1 || x.right > innerWidth + 1)) cortes.push(el.className + ' fuera del panel'); }
+        const esc = pin.querySelector('.escena').clientHeight;
+        const nav = document.querySelector('.nav').getBoundingClientRect();
+        if (innerWidth < 900 && pr.bottom > nav.top + 1) cortes.push('la barra inferior tapa la escena');
+        return { b: +pin.dataset.b, k: s ? +s.dataset.i : null, intro, foto, lectura: document.getElementById('ro-a').textContent, alto: document.getElementById('ro-h').textContent, esc, cortes, dx: document.documentElement.scrollWidth - innerWidth };
+      });
+      if (r.b !== i) malos.push(`${sp} paso ${i}: muestra el ${r.b}`);
+      if (!r.intro && r.k != null) {   // edad y altura deben ser las de la etapa cuyo texto se ve
+        const et = datos.especies.find(x => x.id === sp).etapas[r.k];
+        const alt = et.altura.toLocaleString(lang === 'es' ? 'es-CO' : lang, { maximumFractionDigits: 1 });
+        if (!r.alto.includes(alt) || (r.k > 0 && !r.lectura.startsWith(String(et.anios)))) malos.push(`${sp} paso ${i}: encabezado «${r.lectura} ${r.alto}» ≠ etapa ${r.k}`);
+      }
+      if (!r.foto && r.esc < 120) malos.push(`${sp} paso ${i}: escena de solo ${r.esc}px`);
+      if (r.dx > 0) r.cortes.push('desborde horizontal');
+      malos.push(...r.cortes.map(x => `${sp} paso ${i}: ${x}`));
+      (await pg.evaluate(objetivos)).forEach(x => chicos.add(x));
+    }
+    const txt = await pg.evaluate(() => document.body.innerText);
+    if (/PNUD|UNDP|ASMUPROPAZ/.test(txt)) malos.push(`${sp}: aparece un nombre institucional`);
+  }
+  for (const ruta of ['/', '/catalogo/', '/mapa/', '/mas/', '/creditos/']) {
+    await pg.goto('http://localhost:4173' + ruta); await pg.waitForTimeout(500);
+    const r = await pg.evaluate(() => ({ dx: document.documentElement.scrollWidth - innerWidth, inst: /PNUD|UNDP|ASMUPROPAZ/.test(document.body.innerText), h1: !!document.querySelector('h1') }));
+    if (r.dx > 0 || r.inst || !r.h1) malos.push(`${ruta}: ${JSON.stringify(r)}`);
+    (await pg.evaluate(objetivos)).forEach(x => chicos.add(x));
+  }
+  ok(!malos.length && !pe.length, `${w}×${h} ${lang}: sin cortes, desfases ni desbordes${malos.length || pe.length ? ' → ' + [...malos, ...pe].slice(0, 8).join(' | ') : ''}`);
+  ok(!chicos.size, `${w}×${h} ${lang}: objetivos ≥ 48 px${chicos.size ? ' → ' + [...chicos].slice(0, 8).join(' | ') : ''}`);
+  await c.close();
+}
+/* ---------- créditos de fotos ---------- */
+const c3 = await b.newContext({ viewport: { width: 390, height: 844 } }); const r3 = await c3.newPage(); await r3.goto('http://localhost:4173/e/ceiba/'); await r3.waitForTimeout(900);
+ok(await r3.evaluate(() => [...document.querySelectorAll('.fotos figure, .detalle')].every(f => f.querySelectorAll('.credito a').length >= 2)), 'cada foto muestra autor y licencia');
+await r3.goto('http://localhost:4173/creditos/'); await r3.waitForTimeout(900);
+ok(await r3.locator('.creditos-l li').count() === 12, 'página de créditos con las 12 fotos');
 await b.close();

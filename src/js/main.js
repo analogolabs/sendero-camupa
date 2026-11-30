@@ -1,33 +1,30 @@
-import { BASE, url, store, reduceMotion, NOMBRE, LOC } from './config.js';
+import { BASE, url, store, reduceMotion, NOMBRE } from './config.js';
 import { S, loadBase, setLang, initialLang, UI } from './i18n.js';
 import { ic, ICONS, netIcon } from './ui.js';
-import { Tree } from './tree.js';
+import { pintarFiguras } from './escena.js';
 import * as Player from './player.js';
 import { home } from './views/home.js';
 import { catalogo } from './views/catalogo.js';
 import { ficha } from './views/ficha.js';
 import { mapa } from './views/mapa.js';
 import { mas, inst } from './views/mas.js';
+import { creditos } from './views/creditos.js';
 
 const $app = document.getElementById('app'), $nav = document.getElementById('nav'), $net = document.getElementById('net');
 let cleanup = null, vtTarget = null;
 history.scrollRestoration = 'manual';
 
 /* ---------- tema ---------- */
-const mqDark = matchMedia('(prefers-color-scheme: dark)');
-const esOscuro = () => { const t = store.get('sc-tema'); return t === 'oscuro' || (t !== 'claro' && mqDark.matches); };
-function aplicarTema() { Tree.setPalette(esOscuro()); dispatchEvent(new Event('sc-tema')); }
 const ctx = {
-  setTema(v) { store.set('sc-tema', v === 'auto' ? null : v); if (v === 'auto') delete document.documentElement.dataset.tema; else document.documentElement.dataset.tema = v; aplicarTema(); },
+  setTema(v) { store.set('sc-tema', v === 'auto' ? null : v); if (v === 'auto') delete document.documentElement.dataset.tema; else document.documentElement.dataset.tema = v; },
   setSol(on) { store.set('sc-sol', on ? 'on' : null); if (on) document.documentElement.dataset.sol = 'on'; else delete document.documentElement.dataset.sol; },
   async cambiarIdioma(l) { if (l === S.lang) return; await setLang(l); chrome(); render(true); }
 };
-mqDark.addEventListener('change', aplicarTema);
 
 /* ---------- cáscara: navegación, idioma, estado de red ---------- */
 const RUTAS = [['', 'sendero'], ['catalogo', 'catalogo'], ['mapa', 'mapa'], ['mas', 'mas']];
 function chrome() {
-  const { T } = S; Tree.setLocale(LOC[S.lang]);
+  const { T } = S;
   $nav.innerHTML = RUTAS.map(([r, ico], i) => `<a href="${url(r)}" data-link data-r="${r}">${ic(ICONS[ico])}${T.nav[i]}</a>`).join('');
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lang));
   document.querySelector('.skip').textContent = T.skip;
@@ -35,7 +32,7 @@ function chrome() {
 }
 function marcarNav() {
   const { seg } = parse();
-  const activa = seg[0] === 'e' ? 'catalogo' : (seg[0] || '');
+  const activa = seg[0] === 'e' ? 'catalogo' : seg[0] === 'creditos' ? 'mas' : (seg[0] || '');
   $nav.querySelectorAll('a').forEach(a => a.dataset.r === activa ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 /* Estado de red. navigator.onLine solo dice «no hay interfaz»: con la cáscara servida por el service worker
@@ -43,16 +40,18 @@ function marcarNav() {
    tolerante a fallo (tiempo límite de 8 s, compatible con navegadores sin AbortSignal.timeout). Se repite al
    cargar, al volver a la pestaña, ante online/offline y por temporizador (20 s sin señal, 60 s con señal, solo
    con la pestaña visible); nunca más de una petición a la vez. */
-let netSeq = 0, netBusy = false, netTimer = 0, netOn = null;
+let netSeq = 0, netBusy = false, netOtra = false, netTimer = 0, netOn = null;
 function pintarRed(on) { netOn = on; const T = S.T; $net.dataset.s = on ? 'ok' : 'sin'; $net.innerHTML = `${netIcon(on)}<span>${on ? T.online : T.offline}</span>`; }
 async function netState() {
-  clearTimeout(netTimer); const n = ++netSeq;
-  if (!navigator.onLine) pintarRed(false);
-  else if (!netBusy) {
-    netBusy = true; let on = true; const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+  clearTimeout(netTimer);
+  if (!navigator.onLine) { netSeq++; pintarRed(false); }
+  else if (netBusy) { netOtra = true; if (netOn == null) pintarRed(true); }   // al terminar la petición en curso se vuelve a comprobar
+  else {
+    netBusy = true; const n = ++netSeq; let on = true; const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
     try { await fetch(url('manifest.webmanifest'), { method: 'HEAD', cache: 'no-store', signal: ac.signal }); } catch { on = false; }
     clearTimeout(t); netBusy = false; if (n === netSeq) pintarRed(on);
-  } else if (netOn == null) pintarRed(true);
+    if (netOtra) { netOtra = false; return netState(); }
+  }
   clearTimeout(netTimer); netTimer = setTimeout(() => { if (!document.hidden) netState(); }, netOn === false ? 20000 : 60000);
 }
 addEventListener('online', netState); addEventListener('offline', netState);
@@ -72,6 +71,7 @@ function resolver() {
   if (seg[0] === 'catalogo' && seg.length === 1) return { v: catalogo(), key: 'catalogo' };
   if (seg[0] === 'mapa' && seg.length === 1) return { v: mapa(), key: 'mapa' };
   if (seg[0] === 'mas' && seg.length === 1) return { v: mas(ctx), key: 'mas' };
+  if (seg[0] === 'creditos' && seg.length === 1) return { v: creditos(), key: 'creditos' };
   if (seg[0] === 'e' && E.some(x => x.id === seg[1])) return { v: ficha(seg[1], +q.get('est') || null), key: 'ficha' };
   const { T } = S;
   return { key: '404', v: { title: T.noEncontrada, html: `<div class="wrap"><div class="pagina-t"><h1>${T.noEncontrada}</h1><p>${T.noEncP}</p><p style="margin-top:24px"><a class="btn" href="${url('catalogo')}" data-link>${T.verCat}</a></p></div></div>`, bind() {} } };
@@ -79,11 +79,12 @@ function resolver() {
 function render(keep) {
   const y = scrollY; cleanup?.(); cleanup = null; Player.detach();
   const { v, key } = resolver();
-  $app.innerHTML = v.html + (key === 'ficha' ? '' : `<footer class="pie"><b>${NOMBRE}</b> · ${S.T.creditos}</footer>`);
+  $app.innerHTML = v.html + (key === 'ficha' ? '' : `<footer class="pie"><b>${NOMBRE}</b> · <a href="${url('creditos')}" data-link>${S.T.creditosT}</a></footer>`);
   document.title = v.title ? `${v.title} · ${NOMBRE}` : NOMBRE;
   marcarNav();
   document.body.classList.remove('nav-oculta');
-  document.querySelectorAll('canvas[data-mini]').forEach(c => Tree.mini(c, S.DATA.especies.find(x => x.id === c.dataset.mini)));
+  const especie = $app.querySelector('.ficha')?.dataset.id; if (especie) document.body.dataset.e = especie; else delete document.body.dataset.e;
+  if (key !== 'ficha') pintarFiguras($app);
   if (vtTarget && key === 'ficha') { const pin = $app.querySelector('.pin'); if (pin) pin.style.viewTransitionName = 'especie'; }
   cleanup = v.bind?.($app) || null;
   scrollTo(0, keep === true ? y : 0);
@@ -119,22 +120,22 @@ addEventListener('scroll', () => {
   ly = y; document.body.classList.toggle('scrolled', y > 120);
 }, { passive: true });
 
-/* ---------- franja de primera visita ---------- */
+/* ---------- aviso de primera visita: va dentro de la página, no flota sobre el contenido ---------- */
 function franja(key) {
   document.querySelector('.franja')?.remove();
   if (store.get('sc-franja') || !['ficha', 'home'].includes(key)) return;
-  const f = document.createElement('div'); f.className = 'franja'; f.setAttribute('role', 'region');
-  f.innerHTML = `<span>${S.T.franja}</span><button>${S.T.franjaB}</button><button class="x" aria-label="${S.T.cerrar}">×</button>`;
+  const f = document.createElement('div'); f.className = 'franja'; f.setAttribute('role', 'region'); f.setAttribute('aria-label', S.T.offT);
+  f.innerHTML = `<span>${S.T.franja}</span><button class="btn ghost">${S.T.franjaB}</button><button class="x" aria-label="${S.T.cerrar}">×</button>`;
   f.querySelector('button').onclick = () => { store.set('sc-franja', '1'); navegar(url('mas#offline')); };
   f.querySelector('.x').onclick = () => { store.set('sc-franja', '1'); f.remove(); };
-  document.body.append(f);
+  if (key === 'home') $app.prepend(f); else $app.querySelector('.ficha-cuerpo').prepend(f);
 }
 
 /* ---------- arranque ---------- */
 (async () => {
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register(url('sw.js')).catch(() => {}));
   await loadBase(); await setLang(initialLang());
-  aplicarTema(); chrome();
+  chrome();
   await document.fonts.ready.catch(() => {});
   render();
 })();
