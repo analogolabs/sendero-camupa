@@ -44,18 +44,15 @@ const FIGURA = '<svg viewBox="0 0 40 170" preserveAspectRatio="xMidYMax meet" ar
 export class Escena {
   constructor(el, esp, opts = {}) {
     this.el = el; this.e = esp; this.k = 0; this.prevH = null; this.opts = opts;
-    const E = esp.etapas, n = E.length;
-    el.innerHTML = `<div class="esc-fantasma ilus" aria-hidden="true"><div></div><span>${S.T.asiSera}</span></div>
-      <div class="esc-capas">${E.map((_, k) => `<div class="capa ilus" data-k="${k}"></div>`).join('')}</div>
+    const E = esp.etapas;
+    el.innerHTML = `<div class="esc-capas">${E.map((_, k) => `<div class="capa ilus" data-k="${k}"></div>`).join('')}</div>
       <svg class="esc-regla" aria-hidden="true"></svg>
       <div class="esc-persona" aria-hidden="true">${FIGURA}<span></span></div>
       <figure class="lupa" aria-hidden="true" hidden><svg class="lupa-suelo"></svg><div class="ilus"></div><figcaption>${S.T.ampliado}</figcaption></figure>
       ${esBoceto(esp.id) ? `<p class="boceto">${S.T.boceto}</p>` : ''}`;
     this.capas = [...el.querySelectorAll('.capa')]; this.regla = el.querySelector('.esc-regla');
-    this.persona = el.querySelector('.esc-persona'); this.lupa = el.querySelector('.lupa'); this.fantasma = el.querySelector('.esc-fantasma');
+    this.persona = el.querySelector('.esc-persona'); this.lupa = el.querySelector('.lupa');
     this.cargas = this.capas.map((c, k) => poner(c, esp.id, k).then(() => el.classList.toggle('es-raster', !!el.querySelector('.capa.raster'))));
-    const ad = datos(esp.id)?.etapas?.[n - 1];
-    if (ad) { const [x0, y0, x1] = ad.caja; poner(this.fantasma.firstElementChild, esp.id, n - 1, `${x0} ${y0} ${x1 - x0} ${lienzo().suelo - y0}`); }
     this.ro = new ResizeObserver(() => { this.prevH = null; this.pintar(); }); this.ro.observe(el);
   }
   set(k) { if (k === this.k && this.listo) return; const cambia = k !== this.k; this.k = k; this.pintar(cambia); }
@@ -65,7 +62,8 @@ export class Escena {
     const razon = A.map((a, k) => (a.caja[2] - a.caja[0]) / (E[k].altura * a.ppm));
     const H = []; H[n - 1] = Math.min(availTop * .96, ancho / razon[n - 1]);
     for (let k = n - 2; k >= 0; k--) {
-      const persona = availTop * .64 / PERSONA * E[k].altura;   // la persona nunca llena la escena
+      // la persona nunca llena la escena; en «Hoy» es una referencia discreta y la vista ampliada manda
+      const persona = availTop * (k ? .64 : .46) / PERSONA * E[k].altura;
       H[k] = Math.min(H[n - 1] * (ESCALONES[ESCALONES.length - n + k] ?? 1), H[k + 1] * .86, ancho / razon[k], persona);
     }
     return H;
@@ -78,7 +76,11 @@ export class Escena {
     const suelo = Hh - Math.round(clamp(Hh * .09, 18, 44)), availTop = suelo - 8, x0 = 50, x1 = W - 8, ancho = x1 - x0 - 6;
     const H = this.altos(availTop, ancho)[k], s = H / (E[k].altura * a.ppm), ppm = H / E[k].altura;
     const [cx0, , cx1] = a.caja, izq = (L.eje - cx0) * s, der = (cx1 - L.eje) * s;
-    const eje = clamp(x0 + ancho / 2 + (W > 700 ? 20 : 8), x0 + izq + 2, Math.max(x0 + izq + 2, x1 - der - 2));
+    // lupa: cuando la planta es de pocos píxeles; entonces persona y planta se arriman a la regla y le dejan el resto
+    const hp = PERSONA * ppm, wp = Math.max(hp * 40 / 170, 3);
+    const lupa = k === 0 && H < 96 && availTop > 90;
+    const eje = lupa ? x0 + 10 + wp + 10 + izq
+      : clamp(x0 + ancho / 2 + (W > 700 ? 20 : 8), x0 + izq + 2, Math.max(x0 + izq + 2, x1 - der - 2));
 
     this.capas.forEach((c, j) => {
       const aj = A[j], sj = H / (E[j].altura * aj.ppm);
@@ -110,18 +112,18 @@ export class Escena {
     this.regla.setAttribute('viewBox', `0 0 ${W} ${Hh}`); this.regla.innerHTML = r;
 
     // persona a la izquierda del árbol
-    const hp = PERSONA * ppm, wp = Math.max(hp * 40 / 170, 3), px = Math.max(x0 + 6, eje - izq - wp - 12);
+    const px = Math.max(x0 + 6, eje - izq - wp - 10);
     Object.assign(this.persona.style, { height: hp + 'px', width: wp + 'px', transform: `translate(${px}px,${suelo - hp}px)` });
     this.persona.lastElementChild.textContent = `${fmt(PERSONA)} m`;
     this.persona.classList.toggle('chica', hp < 34);
 
-    // lupa: cuando la planta es de pocos píxeles
-    const lupa = k === 0 && H < 96 && availTop > 90, D = lupa ? Math.round(Math.min(168, availTop * .76, ancho * .46)) : 0;
+    // la vista ampliada ocupa todo lo que queda a la derecha de la planta, sin pasar del suelo
+    const D = lupa ? Math.round(Math.max(72, Math.min(360, suelo - 22, x1 - (eje + der) - 6))) : 0;
     this.lupa.hidden = !lupa;
     let mapear = (x, y) => [eje + (x - L.eje) * s, suelo + (y - L.suelo) * s];
     if (lupa) {
       const [bx0, by0, bx1, by1] = a.caja, lado = Math.max(bx1 - bx0, by1 - by0) * 1.12;
-      const vx = (bx0 + bx1) / 2 - lado / 2, vy = (by0 + by1) / 2 - lado / 2, lx = x1 - D, ly = Math.max(4, availTop * .04);
+      const vx = (bx0 + bx1) / 2 - lado / 2, vy = (by0 + by1) / 2 - lado / 2, lx = x1 - D, ly = Math.max(2, Math.round((suelo - 18 - D) / 2));
       Object.assign(this.lupa.style, { width: D + 'px', height: D + 'px', transform: `translate(${lx}px,${ly}px)` });
       const sl = this.lupa.querySelector('.lupa-suelo'), gy = (L.suelo - vy) / lado * D;
       sl.setAttribute('viewBox', `0 0 ${D} ${D}`); sl.innerHTML = `<path d="M0 ${gy}H${D}"/>`;
@@ -129,13 +131,6 @@ export class Escena {
       if (cont.dataset.v !== vista) { cont.dataset.v = vista; poner(cont, this.e.id, k, vista); }
       mapear = (x, y) => [lx + (x - vx) / lado * D, ly + (y - vy) / lado * D];
     }
-    // silueta de la adulta en «Hoy», sin escala; se corre a la izquierda si la lupa ocupa la derecha
-    this.fantasma.classList.toggle('ver', k === 0 && !this.opts.sinFantasma && availTop > 110);
-    const AH = A[A.length - 1], alto = this.altos(availTop, ancho)[A.length - 1], sa = alto / (L.suelo - AH.caja[1]), libre = ancho - D;
-    const wa = Math.min((AH.caja[2] - AH.caja[0]) * sa, libre), centro = x0 + libre / 2;
-    Object.assign(this.fantasma.style, { height: alto + 'px', width: wa + 'px', left: centro - wa / 2 + 'px', top: suelo - alto + 'px' });
-    // el rótulo de la silueta va arriba a la izquierda de la escena, lejos de la persona
-    Object.assign(this.fantasma.lastElementChild.style, { width: Math.min(libre, 220) + 'px', left: x0 + 2 - (centro - wa / 2) + 'px', top: 2 - (suelo - alto) + 'px' });
     this.opts.onMarks?.(k, (a.marcas || []).map(([x, y], j) => { const [px2, py] = mapear(x, y); return { j, x: px2, y: py }; }), { W, H: Hh, rotulo });
   }
   destroy() { this.ro.disconnect(); }

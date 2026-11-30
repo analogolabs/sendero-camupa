@@ -12,7 +12,7 @@ const ABAJO = '<svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M
 
 export function ficha(id, est) {
   const { T, DATA } = S, E = DATA.especies, i = E.findIndex(x => x.id === id), e = E[i], prev = E[i - 1], next = E[i + 1];
-  const nEst = est || e.estacion, n = e.etapas.length, edadFin = e.etapas[n - 1].anios;
+  const nEst = est || e.estacion, n = e.etapas.length;
   const beats = [{ ch: 0, intro: true }]; e.etapas.forEach((t, k) => { beats.push({ ch: k }); if (foto(t.detalle)) beats.push({ ch: k, foto: true }); });
   const titFoto = f => T.partes[f.tipo] || f.tipo;
   const reconocer = (e.reconocer || []).map(r => ({ ...r, f: foto(r.foto) })).filter(r => r.f);
@@ -24,8 +24,7 @@ export function ficha(id, est) {
     <div class="pin en-intro" data-b="0">
       <div class="cab">
         <div class="cab-intro">
-          <div class="cab-nombre">${num(nEst)}<div><p class="eyebrow">${T.estacion(nEst, E.length)}</p><h1>${e.nombre}</h1><p class="cient"><i>${e.cientifico}</i> · ${e.familia}</p></div></div>
-          <dl class="cifras"><div><dt>${T.alturaAdulta}</dt><dd>${e.ciencia[0][1]}</dd></div><div><dt>${T.enDibujo}</dt><dd>${T.rango(edadFin)}</dd></div></dl>
+          <div class="cab-nombre">${num(nEst)}<div><p class="eyebrow">${T.estacion(nEst, E.length)}</p><h1>${e.nombre}</h1><p class="cient"><i>${e.cientifico}</i></p></div></div>
           ${Saberes.cabecera(e)}
         </div>
         <div class="cab-etapa"><div><p class="cab-especie">${num(nEst)} ${e.nombre}</p><p class="lectura" aria-live="polite"><b id="ro-a"></b> <span id="ro-h"></span></p></div>
@@ -40,8 +39,8 @@ export function ficha(id, est) {
       <div class="copy">
         <div class="slide intro" data-b="0">
           <p class="frase">${e.frase}</p>
-          <div class="acciones"><button type="button" class="btn js-play" data-narra data-main>${PLAY}<span class="js-lbl">${T.escuchar}</span><span class="js-dur"></span></button><button type="button" class="btn ghost js-crecer">${T.verCrecer}${ABAJO}</button></div>
-          <p class="pista"><span class="t-m">${T.desliza}</span><span class="t-pc">${T.deslizaPc}</span></p></div>
+          <div class="acciones"><button type="button" class="btn js-play" data-narra data-main>${PLAY}<span class="js-lbl">${T.escuchar}</span><span class="js-dur"></span></button></div>
+          <button type="button" class="pista js-crecer"><span class="t-m">${T.desliza}</span><span class="t-pc">${T.deslizaPc}</span>${ABAJO}</button></div>
         ${e.etapas.map((t, k) => { const [a, b] = partir(t.texto), bs = beats.map((x, j) => x.ch === k && !x.intro ? j : -1).filter(j => j >= 0); return `<article class="slide" data-b="${bs.join(',')}" data-i="${k}">
           <div class="mini-escena escena"></div>
           <h3>${t.titulo}</h3><p>${a}${b ? `<span class="resto"> ${b}</span>` : ''}</p>
@@ -114,8 +113,8 @@ function bind(root, e, beats) {
   /* movimiento reducido: etapas apiladas, cada una con su escena quieta */
   if (reduce) {
     document.body.classList.add('reduce'); cleanups.push(() => document.body.classList.remove('reduce'));
-    const quietas = [new Escena($('#escena'), e, { sinFantasma: false })];
-    $$('.mini-escena').forEach((el, k) => quietas.push(new Escena(el, e, { sinFantasma: true })));
+    const quietas = [new Escena($('#escena'), e)];
+    $$('.mini-escena').forEach((el, k) => quietas.push(new Escena(el, e)));
     quietas.forEach((q, j) => q.set(Math.max(0, j - 1)));
     cleanups.push(() => quietas.forEach(q => q.destroy()));
     $('.js-crecer').onclick = () => $('.slide[data-i="0"]').scrollIntoView();
@@ -160,11 +159,12 @@ function bind(root, e, beats) {
   document.addEventListener('pointerdown', fuera); addEventListener('keydown', esc2);
   cleanups.push(() => { document.removeEventListener('pointerdown', fuera); removeEventListener('keydown', esc2); });
 
-  let enFoto = false;
+  let enFoto = false, enIntro = false;
   const onMarks = (k, list, { W, H, rotulo }) => {
     pos = {};
     const puestos = [];
-    for (const q of enFoto ? [] : list) {
+    // en la entrada la planta va limpia: las marcas aparecen en el primer paso, junto a su texto
+    for (const q of enFoto || enIntro ? [] : list) {
       const id = k + ':' + q.j, lado = q.x < W / 2 ? -1 : 1;
       let x = clamp(q.x, 26, W - 26), y = clamp(q.y, 26, H - 26);
       // dos detalles muy juntos no pueden pisarse: el segundo se aparta (áreas de 48 px sin solaparse)
@@ -212,7 +212,7 @@ function bind(root, e, beats) {
     $('#ro-a').textContent = k === 0 ? T.hoy : T.edad(t.anios); $('#ro-h').textContent = T.alto(fmt(t.altura));
     slides.forEach(el => el.classList.toggle('on', el.dataset.b.split(',').includes(String(b))));
     detalles.forEach(el => el.hidden = !(conFoto && +el.dataset.i === k));
-    enFoto = !!conFoto;
+    enFoto = !!conFoto; enIntro = !!intro;
     railBtns.forEach((x, j) => j === k ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current'));
     escena.set(k); escena.pintar();
     requestAnimationFrame(fit);

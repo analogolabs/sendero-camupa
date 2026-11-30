@@ -35,8 +35,8 @@ const sinBoton = (texto, id) => `<button type="button" class="btn ghost" disable
 export function cabecera(e) {
   const { T } = S, V = voces(e.id), con = V.map((v, i) => [v, i]).filter(([v]) => v.nombre || v.pronunciacion);
   let cuerpo;
-  if (!con.length) cuerpo = `<div class="voz-chip vacia"><button type="button" class="redondo" disabled aria-label="${T.sinGrabC}" aria-describedby="vc-nota">${PLAY}</button>
-    <span><b>${T.vNombre}</b><small id="vc-nota">${T.porRecoger}</small></span></div>`;
+  // sin grabación no hay botón: en la primera pantalla el único «escuchar» es el de la narración
+  if (!con.length) cuerpo = `<div class="voz-chip vacia"><span><b>${T.vNombre}</b><small>${T.porRecoger}</small></span></div>`;
   else cuerpo = `<ul class="tira" data-n="${Math.min(con.length, 3)}">${con.map(([v, i]) => {
     const id = idVoz(e, v, i), sub = lenguaPueblo(v) || esc(quien(v));
     const dentro = `<span><b>${v.nombre ? propia(v.nombre, v) : T.vPron}</b><small>${sub}</small></span>`;

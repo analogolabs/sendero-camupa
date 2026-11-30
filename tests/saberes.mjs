@@ -87,13 +87,14 @@ for (const [n, puerto] of [[0, 4180], [1, 4181], [2, 4182], [6, 4186]]) {
           escena: document.querySelector('.escena').clientHeight, cabe: [...document.querySelectorAll('.pin .copy .slide.on, .pin.en-intro .slide.intro')].every(s => s.getBoundingClientRect().bottom <= pin.bottom + 1),
           tarjetas: document.querySelectorAll('#saberes .pila>.voz').length, abiertas: document.querySelectorAll('#saberes details[open]').length, vacia: !!document.querySelector('#saberes .voz.vacia'),
           deshab: [...document.querySelectorAll('.voces-cab button:disabled, #saberes button:disabled')].length, texto: document.body.innerText,
-          primero: document.querySelector('.ficha-cuerpo>.modulo').id };
+          cabBotones: document.querySelectorAll('.voces-cab .voz-chip button').length, primero: document.querySelector('.ficha-cuerpo>.modulo').id };
       });
       ok(r.chips === Math.max(n, 1) && r.iguales && r.arriba && r.dx <= 0 && r.cabe && r.escena >= 100, `${n} voces ${w}×${h}: ${r.chips} nombre(s) en la primera pantalla, mismo tamaño, sin desbordes (escena ${r.escena}px)`);
       ok(r.tarjetas === n && r.abiertas === (n === 1 ? 1 : 0) && r.vacia === !n && r.primero === 'saberes' && !r.texto.includes('NO-PUBLICAR') && !errs.length, `${n} voces ${w}×${h}: apartado primero, ${r.tarjetas} voces, ninguna destacada${errs.length ? ' ' + errs : ''}`);
       ok(r.enteras >= Math.min(Math.max(n, 1), 2), `${n} voces ${w}: ninguna voz queda sola a la vista (${r.enteras} completas)`);
       if (n === 6) ok(await p.evaluate(() => !window.__inyeccion && !document.querySelector('img[src="x"]') && document.body.innerText.includes('<img src=x')), `${w}: un dato con HTML se muestra como texto`);
-      if (!n) ok(r.deshab === 2 && r.texto.includes('Por recoger con la comunidad'), `0 voces ${w}: «Por recoger con la comunidad» y audio deshabilitado con explicación`);
+      // en la primera pantalla no hay botón sin grabación: el deshabilitado, con su explicación, está solo en el apartado
+      if (!n) ok(r.deshab === 1 && !r.cabBotones && r.texto.includes('Por recoger con la comunidad'), `0 voces ${w}: «Por recoger con la comunidad», sin botón en la entrada y audio deshabilitado con explicación en el apartado`);
       if (capturas) { await p.evaluate(() => document.querySelector('#saberes').scrollIntoView()); await p.waitForTimeout(500); await p.screenshot({ path: `${capturas}/saberes-${n}voces-${w}-apartado.jpg`, type: 'jpeg', quality: 70 }); }
       if (n) {
         // cada audio por separado, por el mismo reproductor
