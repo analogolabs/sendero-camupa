@@ -161,7 +161,7 @@ function bind(root, e, beats) {
   cleanups.push(() => { document.removeEventListener('pointerdown', fuera); removeEventListener('keydown', esc2); });
 
   let enFoto = false;
-  const onMarks = (k, list, { W, H }) => {
+  const onMarks = (k, list, { W, H, rotulo }) => {
     pos = {};
     const puestos = [];
     for (const q of enFoto ? [] : list) {
@@ -169,6 +169,8 @@ function bind(root, e, beats) {
       let x = clamp(q.x, 26, W - 26), y = clamp(q.y, 26, H - 26);
       // dos detalles muy juntos no pueden pisarse: el segundo se aparta (áreas de 48 px sin solaparse)
       for (let t = 0; t < 10 && puestos.some(o => Math.abs(o.x - x) < 49 && Math.abs(o.y - y) < 49); t++) { x = clamp(x + lado * 26, 26, W - 26); if (x === 26 || x === W - 26) y = clamp(y - 26, 26, H - 26); }
+      // tampoco tapan el rótulo «Antes: … m»
+      if (rotulo && x + 18 > rotulo.x && y + 18 > rotulo.y && y - 18 < rotulo.y + rotulo.h) x = clamp(rotulo.x - 20, 26, W - 26);
       puestos.push({ x, y }); pos[id] = { x, y, dx: q.x - x, dy: q.y - y };
     }
     for (const id in mBtn) {

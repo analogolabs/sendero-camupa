@@ -2,11 +2,11 @@
 
 Son **fotografías de referencia** tomadas de Wikimedia Commons para ayudar a reconocer cada especie. **No son fotos del sendero de Camupa ni de los árboles sembrados allí.** Cada una conserva la licencia de su obra original y exige atribución (autor, licencia con enlace, fuente y cambios). Las adaptaciones (recorte, redimensionado, suavizado) de obras **CC BY-SA** se comparten con la **misma licencia** (misma versión) que la obra original. La atribución no implica que los autores respalden el proyecto.
 
-Cada foto se entrega en dos tamaños: `<id>-480.webp` y `<id>-960.webp` (4:3, sin metadatos). Los mismos datos están en `fotos.json`.
+Cada foto se entrega en dos tamaños: `<id>-480.webp` y `<id>-960.webp` (4:3; la del árbol entero de la ceiba, 4:5 y 720 px en su versión grande; sin metadatos). Los mismos datos están en `fotos.json`.
 
 | Archivo (`-480` y `-960` .webp) | Autor | Licencia | Página del archivo | Cambios | Verificada |
 |---|---|---|---|---|---|
-| `ceiba-habito` | Sue Carnahan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [File:Ceiba pentandra 342125457.jpg](https://commons.wikimedia.org/wiki/File:Ceiba_pentandra_342125457.jpg) | recortada y redimensionada (ligero suavizado para reducir peso) | 2026-11-29 |
+| `ceiba-habito` | Ulughmuztagh | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [File:La bonga.jpg](https://commons.wikimedia.org/wiki/File:La_bonga.jpg) | recortada y redimensionada (ligero suavizado para reducir peso) | 2026-11-29 |
 | `ceiba-corteza` | Bruce Homer-Smith | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [File:Ceiba pentandra 387094041.jpg](https://commons.wikimedia.org/wiki/File:Ceiba_pentandra_387094041.jpg) | recortada y redimensionada | 2026-11-29 |
 | `ceiba-raices` | Matti Blume | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [File:Botanical Gardens, Akwapim South (P1090823).jpg](https://commons.wikimedia.org/wiki/File:Botanical_Gardens,_Akwapim_South_(P1090823).jpg) | recortada y redimensionada (ligero suavizado para reducir peso) | 2026-11-29 |
 | `ceiba-hoja` | Ganjar Cahyadi | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [File:Ceiba pentandra 392682994.jpg](https://commons.wikimedia.org/wiki/File:Ceiba_pentandra_392682994.jpg) | recortada y redimensionada | 2026-11-29 |
@@ -24,6 +24,10 @@ Notas:
 - Forest & Kim Starr piden, solo si es posible, una copia o enlace de las publicaciones que usen sus fotos (<http://www.starrenvironmental.com/imageusepolicy/>); no es condición de la licencia.
 
 ## Descartadas
+
+`File:Ceiba pentandra 342125457.jpg` (Sue Carnahan), usada en un primer momento como árbol entero, se retiró: está georreferenciada en Sonora (México), donde hay otras especies de *Ceiba*, y aparece sin hojas. La sustituye «La bonga», de Isla Fuerte (Colombia).
+
+`File:Ceiba pentandra 342125457.jpg` (Sue Carnahan), usada en un primer momento como árbol entero, se retiró: está georreferenciada en Sonora (México), donde hay otras especies de *Ceiba*, y aparece sin hojas. La sustituye «La bonga», de Isla Fuerte (Colombia).
 
 También se prepararon y no se usan (válidas, se retiraron para no cargar peso): fibra de ceiba (Basile Morin), copa de samán (Julia Sumangil) y vainas de samán en el suelo (Forest & Kim Starr).
 
@@ -43,7 +47,6 @@ De las búsquedas adicionales:
 
 | Archivo en Commons | Motivo |
 |---|---|
-| La bonga.jpg | Válida (CC BY-SA 3.0, Colombia); no se incluyó porque su formato vertical pierde el árbol al recortarlo a 4:3. |
 | Starr-090610-0510 (corteza de samán) | Válida; redundante con `saman-corteza`. |
 | Starr-120406-4356 (vainas verdes) | Válida; se prefirieron las vainas maduras en el suelo, y el fondo es más confuso. |
 | Heritage Rain Tree… Fort Canning (Wzhkevin) | Epífitas menos visibles que en la foto elegida. |

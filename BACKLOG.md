@@ -7,6 +7,11 @@
 - [x] «Saberes propios»: varias voces, permiso doble, audios por voz (sin contenido todavía).
 - [ ] Revisión botánica de los bocetos y de la identificación de las fotos.
 - [ ] Taller con sabedoras y sabedores: nombre del apartado, orden de las voces y qué se publica.
+- [x] Revisión independiente atendida: inyección por nombre, regla de permisos a prueba de erratas, copias sueltas
+  fuera de `dist/`, ilustración final en imagen, rótulos pisados y reproductor en teléfonos bajos.
+- [ ] Ceiba a los 5 y 15 años: el follaje en penachos recuerda a una conífera; samán 3 y 4 muy parecidos.
+- [ ] Revisar con botánica la foto del fruto de ceiba (Madeira: podría ser otra especie de *Ceiba*).
+- [ ] En teléfonos bajos, mientras suena el audio en una ficha se oculta la barra de secciones: confirmar si se acepta.
 - [ ] Probar al sol en teléfonos reales y con lector de pantalla.
 
 ## Ahora

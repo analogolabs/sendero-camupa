@@ -27,8 +27,10 @@ export function build() {
   const publico = publicar(JSON.parse(readFileSync(fSaberes, 'utf8')));
   writeFileSync(join(dist, 'data/saberes.json'), JSON.stringify(publico));
   const usados = new Set(Object.values(publico.especies).flatMap(audiosDeVoces));
-  const propia = join(dist, 'audio/propia');
-  if (existsSync(propia)) for (const f of walk(propia)) if (!usados.has(relative(dist, f).split(sep).join('/'))) rmSync(f);
+  // lista cerrada: en datos y audios solo se publica lo conocido (ni copias, ni borradores, ni grabaciones sueltas)
+  for (const f of ['en', 'de'].map(l => JSON.parse(readFileSync(join(src, `data/${l}.json`), 'utf8'))).concat(data).flatMap(d => Object.values(d.especies).map(e => e.audio))) if (f && !f.startsWith('audio/propia/')) usados.add(f);
+  for (const f of walk(join(dist, 'audio'))) if (!usados.has(relative(dist, f).split(sep).join('/'))) rmSync(f);
+  for (const f of walk(join(dist, 'data'))) if (!['especies.json', 'en.json', 'de.json', 'saberes.json'].includes(relative(join(dist, 'data'), f))) rmSync(f);
 
   // ilustraciones: se elige el archivo de cada etapa (webp > png > svg) y se anota en el manifiesto publicado
   const man = JSON.parse(readFileSync(join(src, 'ilus/manifest.json'), 'utf8'));

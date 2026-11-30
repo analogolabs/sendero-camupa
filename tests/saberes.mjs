@@ -40,6 +40,16 @@ ok(!restr.saber && restr.relatos.every(r => !r.audio) && !JSON.stringify(restr).
 const anon = vozPublica({ ...v, sabedor: { nombre: 'NO-PUBLICAR', como_aparece: 'sin-nombre' } });
 ok(!anon.sabedor && !anon.pueblo && !JSON.stringify(anon).includes('NO-PUBLICAR'), '«sin nombre» oculta nombre, pueblo y lugar');
 ok(vozPublica({ ...v, permiso: { persona: si([]), instancia: { ...si([]), nombre: 'i' } } }) === null, 'nada autorizado: la voz ni aparece');
+for (const [m, x] of [
+  ['«retirado» en la voz', { ...v, retirado: '2026-02-01' }],
+  ['«retirado» dentro del permiso de la persona', { ...v, permiso: { ...v.permiso, persona: { ...v.permiso.persona, retirado: '2026-02-01' } } }],
+  ['clave mal escrita («restringidos»)', { ...v, restringidos: ['saber'] }],
+  ['«restringido» desconocido', { ...v, restringido: ['sabr'] }],
+  ['fecha imposible', { ...v, permiso: { ...v.permiso, persona: { ...v.permiso.persona, fecha: '2026-99-99' } } }],
+  ['fecha futura', { ...v, permiso: { ...v.permiso, persona: { ...v.permiso.persona, fecha: '2099-01-01' } } }]]) ok(vozPublica(x) === null, `ante la duda no se publica: ${m}`);
+ok(!vozPublica({ ...v, restringido: 'Saber' }).saber, '«restringido» escrito como texto o con mayúscula también se respeta');
+const mudo = vozPublica({ ...v, sabedor: { nombre: 'x', como_aparece: 'sin-nombre' } });
+ok(!mudo.lengua.nombre && mudo.lengua.etiqueta === 'und', '«sin nombre» tampoco publica la lengua');
 ok(publicar({ especies: { x: [voz(3), voz(1), voz(2)] } }).especies.x.map(a => a.id).join() === 'prueba-3,prueba-1,prueba-2', 'el orden es el de los datos');
 
 /* ---------- 2. pantalla y paquete sin señal ---------- */
@@ -49,6 +59,8 @@ for (const [n, puerto] of [[0, 4180], [1, 4181], [2, 4182], [6, 4186]]) {
   for (const d of ['src', 'scripts', 'package.json']) cpSync(join(raiz, d), join(tmp, d), { recursive: true });
   const voces = Array.from({ length: n }, (_, i) => voz(i + 1));
   for (const x of voces) for (const a of [x.pronunciacion.audio, x.relatos[0].audio]) copyFileSync(join(raiz, 'src/audio/ceiba.m4a'), join(tmp, 'src', a));
+  // una voz sin lengua ni pueblo y con un nombre hostil: debe verse como texto, nunca ejecutarse
+  if (n === 6) Object.assign(voces[5], { sabedor: { nombre: '<img src=x onerror="window.__inyeccion=1"> [texto de prueba] & <b>', como_aparece: 'nombre' }, pueblo: '', lengua: { etiqueta: 'und' } });
   const oculta = { ...voz(9), permiso: undefined, nombre_propio: { texto: 'NO-PUBLICAR nombre' } };
   copyFileSync(join(raiz, 'src/audio/ceiba.m4a'), join(tmp, 'src/audio/propia/prueba-9-nombre.m4a'));
   writeFileSync(join(tmp, 'src/data/saberes.json'), JSON.stringify({ apartado: JSON.parse(readFileSync(join(raiz, 'src/data/saberes.json'))).apartado, especies: { ceiba: [...voces, oculta], saman: [] } }));
@@ -80,6 +92,7 @@ for (const [n, puerto] of [[0, 4180], [1, 4181], [2, 4182], [6, 4186]]) {
       ok(r.chips === Math.max(n, 1) && r.iguales && r.arriba && r.dx <= 0 && r.cabe && r.escena >= 100, `${n} voces ${w}×${h}: ${r.chips} nombre(s) en la primera pantalla, mismo tamaño, sin desbordes (escena ${r.escena}px)`);
       ok(r.tarjetas === n && r.abiertas === (n === 1 ? 1 : 0) && r.vacia === !n && r.primero === 'saberes' && !r.texto.includes('NO-PUBLICAR') && !errs.length, `${n} voces ${w}×${h}: apartado primero, ${r.tarjetas} voces, ninguna destacada${errs.length ? ' ' + errs : ''}`);
       ok(r.enteras >= Math.min(Math.max(n, 1), 2), `${n} voces ${w}: ninguna voz queda sola a la vista (${r.enteras} completas)`);
+      if (n === 6) ok(await p.evaluate(() => !window.__inyeccion && !document.querySelector('img[src="x"]') && document.body.innerText.includes('<img src=x')), `${w}: un dato con HTML se muestra como texto`);
       if (!n) ok(r.deshab === 2 && r.texto.includes('Por recoger con la comunidad'), `0 voces ${w}: «Por recoger con la comunidad» y audio deshabilitado con explicación`);
       if (capturas) { await p.evaluate(() => document.querySelector('#saberes').scrollIntoView()); await p.waitForTimeout(500); await p.screenshot({ path: `${capturas}/saberes-${n}voces-${w}-apartado.jpg`, type: 'jpeg', quality: 70 }); }
       if (n) {

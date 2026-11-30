@@ -2,7 +2,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ITEMS, autorizados, presentes, publicar, audiosDeVoces } from '../src/js/saberes-filtro.js';
+import { ITEMS, autorizados, presentes, problemas, publicar, audiosDeVoces } from '../src/js/saberes-filtro.js';
 import { archivoEtapa } from './ilus.mjs';
 const src = process.env.SRC || join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const rd = f => JSON.parse(readFileSync(join(src, f), 'utf8'));
@@ -25,6 +25,16 @@ for (const e of base.especies) {
   }
 }
 
+/* ancho y alto de un PNG o WebP leyendo su cabecera */
+function medidas(b) {
+  if (b.length > 24 && b.toString('latin1', 1, 4) === 'PNG') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  if (b.length < 30 || b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return null;
+  const t = b.toString('latin1', 12, 16);
+  if (t === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  if (t === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (t === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1]; }
+  return null;
+}
 /* ---------- ilustraciones de crecimiento (contrato en src/ilus/README.md) ---------- */
 const man = rd('ilus/manifest.json'), L = man.lienzo || {};
 if (L.ancho !== 3840 || L.alto !== 4800 || L.suelo !== 4416 || L.eje !== 1920) mal('ilus/manifest.json: «lienzo» debe ser 3840×4800, suelo 4416, eje 1920');
@@ -43,7 +53,11 @@ for (const e of base.especies) {
     const cima = 4416 - e.etapas[k].altura * a.ppm; if (Math.abs(cima - y0) > 60) mal(`${n}: la cima (y=${y0}) no corresponde a ${e.etapas[k].altura} m × ppm (y=${Math.round(cima)})`);
     const m = e.etapas[k].marcas?.length || 0; if ((a.marcas?.length || 0) !== m) mal(`${n}: ${a.marcas?.length || 0} puntos de marca, los datos piden ${m}`);
     for (const [x, y] of a.marcas || []) if (!(x >= x0 && x <= x1 && y >= y0 && y <= y1)) mal(`${n}: marca (${x}, ${y}) fuera de la caja`);
-    if (f.endsWith('.svg')) {
+    if (!f.endsWith('.svg')) {
+      const d2 = medidas(readFileSync(join(src, 'ilus', f)));
+      if (!d2) mal(`${n}: no es una imagen ${f.split('.').pop().toUpperCase()} legible`);
+      else if (Math.abs(d2[0] / d2[1] - .8) > .005) mal(`${n}: mide ${d2[0]}×${d2[1]}; debe ser 4:5`);
+    } else {
       const s = readFileSync(join(src, 'ilus', f), 'utf8');
       if (!/viewBox="0 0 3840 4800"/.test(s)) mal(`${n}: el SVG debe usar viewBox="0 0 3840 4800"`);
       if (/<(script|style|image|text|foreignObject)\b|\son\w+=|\sid=|href=/i.test(s)) mal(`${n}: el SVG tiene elementos o atributos no permitidos`);
@@ -85,12 +99,14 @@ for (const [sp, voces] of Object.entries(sab.especies || {})) {
     const n = `saberes/${sp}/${v.id || i + 1}`;
     if (!/^[a-z0-9-]+$/.test(v.id || '')) mal(`${n}: «id» obligatorio (minúsculas, números y guiones)`); else if (idsVoz.has(v.id)) mal(`${n}: id repetido`); idsVoz.add(v.id);
     const como = v.sabedor?.como_aparece; if (como && !['nombre', 'pueblo', 'sin-nombre'].includes(como)) mal(`${n}: «como_aparece» debe ser nombre, pueblo o sin-nombre`);
-    for (const k of v.restringido || []) if (!ITEMS.includes(k)) mal(`${n}: «restringido» desconocido «${k}»`);
+    for (const m of problemas(v)) mal(`${n}: ${m}: no se publica nada de esta voz`);
+    if (v.restringido != null && !Array.isArray(v.restringido)) mal(`${n}: «restringido» debe ser una lista`);
+    if (v.permiso?.retirado) ojo(`${n}: permiso retirado: borre la voz y sus audios de los datos`);
     for (const k of ['persona', 'instancia']) for (const x of v.permiso?.[k]?.web || []) if (!ITEMS.includes(x)) mal(`${n}: permiso.${k}.web desconocido «${x}»`);
     const hay = presentes(v), ok = autorizados(v), sin = hay.filter(x => !ok.includes(x));
     if (!v.permiso) ojo(`${n}: sin «permiso»: no se publica nada de esta voz`);
     else if (sin.length) ojo(`${n}: contenido sin autorización de ambas partes (no se publica): ${sin.join(', ')}`);
-    const restr = hay.filter(x => (v.restringido || []).includes(x));
+    const restr = hay.filter(x => [].concat(v.restringido || []).includes(x));
     if (restr.length) ojo(`${n}: hay contenido marcado restringido (${restr.join(', ')}): bórrelo de los datos; los saberes restringidos no se guardan en el repositorio`);
     const audios = [v.pronunciacion?.audio, ...(v.relatos || []).map(r => r.audio)].filter(Boolean);
     for (const a of audios) { audiosDatos.add(a); if (!/^audio\/propia\/[\w.-]+\.(m4a|mp3)$/.test(a)) mal(`${n}: el audio «${a}» debe estar en audio/propia/ (.m4a o .mp3)`); else if (sin.length === 0 && !existsSync(join(src, a))) mal(`${n}: no existe ${a}`); }
@@ -99,6 +115,10 @@ for (const [sp, voces] of Object.entries(sab.especies || {})) {
   });
 }
 const pub = publicar(sab);
+/* nada suelto en datos ni audios: lo que no se usa no debe quedar en el proyecto (ni puede publicarse) */
+for (const n of readdirSync(join(src, 'data'))) if (!n.startsWith('.') && !['especies.json', 'en.json', 'de.json', 'saberes.json'].includes(n)) mal(`data/${n}: archivo no esperado (copias y borradores van fuera de src/)`);
+const narraciones = new Set([...base.especies.map(e => e.audio), ...Object.values(langs).flatMap(d => Object.values(d.especies || {}).map(e => e.audio))]);
+for (const n of readdirSync(join(src, 'audio'))) if (!n.startsWith('.') && n !== 'propia' && !narraciones.has(`audio/${n}`)) mal(`audio/${n}: no figura en los datos (las voces en lengua propia van en audio/propia/)`);
 for (const [sp, voces] of Object.entries(pub.especies)) for (const a of audiosDeVoces(voces)) if (!existsSync(join(src, a))) mal(`saberes/${sp}: falta el audio publicado ${a}`);
 const dirPropia = join(src, 'audio/propia');
 if (existsSync(dirPropia)) for (const n of readdirSync(dirPropia)) if (/\.(m4a|mp3|wav)$/.test(n) && !audiosDatos.has(`audio/propia/${n}`)) ojo(`audio/propia/${n}: no figura en saberes.json (no se publica; no guarde grabaciones sin permiso en el repositorio)`);

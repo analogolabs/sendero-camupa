@@ -38,7 +38,7 @@ export function cabecera(e) {
   if (!con.length) cuerpo = `<div class="voz-chip vacia"><button type="button" class="redondo" disabled aria-label="${T.sinGrabC}" aria-describedby="vc-nota">${PLAY}</button>
     <span><b>${T.vNombre}</b><small id="vc-nota">${T.porRecoger}</small></span></div>`;
   else cuerpo = `<ul class="tira" data-n="${Math.min(con.length, 3)}">${con.map(([v, i]) => {
-    const id = idVoz(e, v, i), sub = lenguaPueblo(v) || quien(v);
+    const id = idVoz(e, v, i), sub = lenguaPueblo(v) || esc(quien(v));
     const dentro = `<span><b>${v.nombre ? propia(v.nombre, v) : T.vPron}</b><small>${sub}</small></span>`;
     return `<li>${v.pronunciacion ? `<button type="button" class="voz-chip js-play" data-track="${esc(id)}-pron" aria-label="${esc(`${T.escucharPron}: ${v.nombre || quien(v)}`)}"><i class="redondo">${PLAY}</i>${dentro}</button>`
       : `<button type="button" class="voz-chip js-saberes" data-voz="${esc(id)}"><i class="redondo mudo" aria-hidden="true">–</i>${dentro}</button>`}</li>`;

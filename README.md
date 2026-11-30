@@ -72,7 +72,7 @@ entra reemplazando `src/ilus/<especie>_etapa-N.*` y ajustando `ppm`, `caja` y `m
 
 ## Fotografías (ruta única: `src/fotos/`)
 
-Por cada foto: `src/fotos/<especie>-<tipo>-480.webp` (≤ 60 KB) y `-960.webp` (≤ 120 KB), 4:3, sin metadatos; una entrada
+Por cada foto: `src/fotos/<especie>-<tipo>-480.webp` (≤ 60 KB) y `-960.webp` (≤ 120 KB), 4:3 (`habito` puede ser 4:5; en `fotos.json`, `ancho` y `alto` son los reales del archivo grande), sin metadatos; una entrada
 en `fotos.json` y una fila en `CREDITOS.md`. Tipos: `habito`, `hoja`, `flor`, `fruto`, `corteza`, `raices`, `epifitas`
 (para uno nuevo, añadir su nombre en `partes` de `js/i18n.js`). Solo CC0, dominio público, CC BY o CC BY-SA; una foto
 propia del proyecto lleva `"del_sendero": true`, `autor`, `licencia` (la acordada) y `permiso` (referencia de la
@@ -115,8 +115,10 @@ Regla de publicación: un elemento sale **solo si** está en `web` de la persona
 `decision` «autoriza» o «en-parte» y con fecha, no está en `restringido` y no hay `retirado`. Elementos: `nombre`
 (nombre propio y significado), `pronunciacion`, `saber`, `territorio`, `usos`, `historia-texto`, `historia-voz`. La ficha
 de consentimiento agrupa «descripción y conexión con el territorio»: marcar `saber` y `territorio` según lo respondido.
-Con `como_aparece` «pueblo» no sale el nombre de la persona; con «sin-nombre» no salen nombre ni pueblo (`pronuncia`,
-`narra` y `quien` se escriben tal como esas personas quieran aparecer, o se dejan vacíos). `build` no copia a `dist/` el
+Ante la duda no se publica **nada** de la voz: clave desconocida o mal escrita, `retirado` fuera de `permiso`, un
+valor de `restringido` que no sea un elemento de la lista, o una fecha imposible o futura (`check` lo marca como error).
+Con `como_aparece` «pueblo» no sale el nombre de la persona; con «sin-nombre» no salen nombre, pueblo ni lengua
+(`pronuncia`, `narra` y `quien` se escriben tal como esas personas quieran aparecer, o se dejan vacíos). `build` no copia a `dist/` el
 texto ni los audios no autorizados; `check` avisa (⚠) de cada contenido sin permiso.
 
 Audios: AAC mono en `src/audio/propia/` (conservar los originales fuera del repositorio). El texto en lengua propia lleva
@@ -124,8 +126,10 @@ su `lang`; las traducciones pueden estar en es, en y de (si falta una se muestra
 Nombre del apartado: `apartado.nombre` por idioma; poner `"acordado": true` cuando se decida. Probar con
 `node tests/saberes.mjs` (genera datos ficticios en una carpeta temporal).
 
-Retirar un permiso: poner `"retirado": "AAAA-MM-DD"` (o borrar la voz y sus audios), construir y publicar. Los teléfonos
-que ya guardaron el sendero reemplazan su copia la próxima vez que lo abran con señal.
+Retirar un permiso: poner `"retirado": "AAAA-MM-DD"` dentro de `permiso` (o borrar la voz y sus audios), construir y
+publicar. `saberes.json` se pide primero a la red, así que en los teléfonos deja de verse la primera vez que abran el
+catálogo con señal; el audio guardado se borra cuando el teléfono instala la versión nueva (esa visita o la siguiente).
+Quien no vuelva a conectarse conserva su copia.
 
 ## Pendiente (siguiente ronda)
 

@@ -15,7 +15,8 @@ function pedir(archivo) {
   if (!arte.has(archivo)) {
     const p = /\.svg$/.test(archivo)
       ? fetch(url(`ilus/${archivo}`)).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-      : Promise.resolve(`<img src="${url(`ilus/${archivo}`)}" alt="">`);
+      // una imagen final se envuelve en un SVG con el mismo lienzo: así el recorte y las marcas valen igual que en los bocetos
+      : Promise.resolve(`<svg viewBox="0 0 3840 4800"><image href="${url(`ilus/${archivo}`)}" width="3840" height="4800"/></svg>`);
     arte.set(archivo, p.catch(() => { arte.delete(archivo); return ''; }));
   }
   return arte.get(archivo);
@@ -25,8 +26,8 @@ export async function poner(el, id, k, vista) {
   const et = datos(id)?.etapas?.[k]; if (!et) return;
   const html = await pedir(et.archivo);
   el.innerHTML = html;
-  const svg = el.querySelector('svg'), img = el.querySelector('img');
-  el.classList.toggle('raster', !!img);
+  const svg = el.querySelector('svg');
+  el.classList.toggle('raster', !!el.querySelector('image'));
   if (svg) { svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); if (vista) { svg.setAttribute('viewBox', vista); svg.setAttribute('preserveAspectRatio', 'xMidYMax meet'); } }
 }
 export function pintarFiguras(root) {
@@ -93,12 +94,17 @@ export class Escena {
     this.prevH = H;
 
     // regla en metros
-    const paso = PASOS.find(p => p * ppm >= Math.max(36, suelo * .11)) || 100, techo = (suelo - 10) / ppm;
+    const paso = PASOS.find(p => p * ppm >= Math.max(36, suelo * .11)) || 100, techo = (suelo - 18) / ppm;   // deja sitio al rótulo más alto
     let r = `<path class="eje" d="M44.5 ${suelo}V4"/>`;
     for (let m = paso; m <= techo + 1e-6; m = +(m + paso).toFixed(2)) { const y = Math.round(suelo - m * ppm) + .5; r += `<path d="M38 ${y}H44.5"/><text x="4" y="${y - 4}">${fmt(m)} m</text>`; }
+    let rotulo = null;
     if (k > 0) {   // marca de la etapa anterior, a la misma escala: es lo que ha crecido
       const y = Math.round(suelo - E[k - 1].altura * ppm) + .5;
-      if (suelo - y >= 14) r += `<path class="antes" d="M44 ${y}H${W - 6}"/><text class="antes" x="${W - 8}" y="${y - 5}" text-anchor="end">${S.T.antes(fmt(E[k - 1].altura))}</text>`;
+      if (suelo - y >= 14) {
+        const t = S.T.antes(fmt(E[k - 1].altura)), w = t.length * 8 + 4;
+        r += `<path class="antes" d="M44 ${y}H${W - 6}"/><text class="antes" x="${W - 8}" y="${y - 5}" text-anchor="end">${t}</text>`;
+        rotulo = { x: W - 8 - w, y: y - 19, w, h: 18 };
+      }
     }
     r += `<path class="suelo" d="M0 ${suelo + .5}H${W}"/>`;
     this.regla.setAttribute('viewBox', `0 0 ${W} ${Hh}`); this.regla.innerHTML = r;
@@ -128,8 +134,9 @@ export class Escena {
     const AH = A[A.length - 1], alto = this.altos(availTop, ancho)[A.length - 1], sa = alto / (L.suelo - AH.caja[1]), libre = ancho - D;
     const wa = Math.min((AH.caja[2] - AH.caja[0]) * sa, libre), centro = x0 + libre / 2;
     Object.assign(this.fantasma.style, { height: alto + 'px', width: wa + 'px', left: centro - wa / 2 + 'px', top: suelo - alto + 'px' });
-    this.fantasma.lastElementChild.style.width = Math.min(libre, 220) + 'px';
-    this.opts.onMarks?.(k, (a.marcas || []).map(([x, y], j) => { const [px2, py] = mapear(x, y); return { j, x: px2, y: py }; }), { W, H: Hh });
+    // el rótulo de la silueta va arriba a la izquierda de la escena, lejos de la persona
+    Object.assign(this.fantasma.lastElementChild.style, { width: Math.min(libre, 220) + 'px', left: x0 + 2 - (centro - wa / 2) + 'px', top: 2 - (suelo - alto) + 'px' });
+    this.opts.onMarks?.(k, (a.marcas || []).map(([x, y], j) => { const [px2, py] = mapear(x, y); return { j, x: px2, y: py }; }), { W, H: Hh, rotulo });
   }
   destroy() { this.ro.disconnect(); }
 }

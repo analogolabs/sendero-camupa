@@ -153,6 +153,13 @@ for (const [w, h] of [[360, 640], [390, 844], [1180, 820], [1366, 800]]) for (co
   ok(!chicos.size, `${w}×${h} ${lang}: objetivos ≥ 48 px${chicos.size ? ' → ' + [...chicos].slice(0, 8).join(' | ') : ''}`);
   await c.close();
 }
+/* ---------- teléfono bajo con el audio sonando: la escena sigue siendo útil ---------- */
+const c4 = await b.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true }); await c4.addInitScript(() => { localStorage.setItem('sc-franja', '1'); localStorage.setItem('sc-lang', 'de'); });
+const r4 = await c4.newPage(); await r4.goto('http://localhost:4173/e/saman/'); await r4.waitForTimeout(900); await r4.click('.slide.intro .js-play'); await r4.waitForTimeout(500);
+const bajas = [];
+for (const k of [1, 2, 3, 4]) { await r4.click(`#rail button[data-k="${k}"]`).catch(async () => { await r4.evaluate(() => scrollBy(0, 400)); await r4.click(`#rail button[data-k="${k}"]`); }); await r4.waitForTimeout(1600);
+  bajas.push(await r4.evaluate(() => { const s = document.querySelector('.slide.on'), pin = document.querySelector('.pin').getBoundingClientRect(), pl = document.getElementById('player').getBoundingClientRect(); return [document.querySelector('.escena').clientHeight, s.scrollHeight - s.clientHeight, pin.bottom - pl.top]; })); }
+ok(bajas.every(([e, corte, tapa]) => e >= 140 && corte <= 2 && tapa <= 1), '360×640 con reproductor: escena ≥ 140 px, texto entero y nada tapado ' + JSON.stringify(bajas));
 /* ---------- créditos de fotos ---------- */
 const c3 = await b.newContext({ viewport: { width: 390, height: 844 } }); const r3 = await c3.newPage(); await r3.goto('http://localhost:4173/e/ceiba/'); await r3.waitForTimeout(900);
 ok(await r3.evaluate(() => [...document.querySelectorAll('.fotos figure, .detalle')].every(f => f.querySelectorAll('.credito a').length >= 2)), 'cada foto muestra autor y licencia');

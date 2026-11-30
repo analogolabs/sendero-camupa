@@ -21,5 +21,5 @@ export const figura = (id, k, alt) => `<div class="fig ilus" data-fig="${id}:${k
 
 /* fotografías de referencia (data: fotos/fotos.json) */
 export const foto = id => S.FOTOS?.find(f => f.id === id);
-export const fotoImg = (f, alt, sizes) => `<img src="${url(`fotos/${f.id}-480.webp`)}" srcset="${url(`fotos/${f.id}-480.webp`)} 480w, ${url(`fotos/${f.id}-960.webp`)} 960w" sizes="${sizes}" width="${f.ancho}" height="${f.alto}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+export const fotoImg = (f, alt, sizes) => `<img${f.alto > f.ancho ? ' class="alta"' : ''} src="${url(`fotos/${f.id}-480.webp`)}" srcset="${url(`fotos/${f.id}-480.webp`)} 480w, ${url(`fotos/${f.id}-960.webp`)} ${f.ancho}w" sizes="${sizes}" width="${f.ancho}" height="${f.alto}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 export const credito = f => `<span class="credito"><a href="${esc(f.fuente)}" target="_blank" rel="noopener">${esc(f.autor)}</a>${f.licencia_url ? `<a href="${esc(f.licencia_url)}" target="_blank" rel="noopener license">${esc(f.licencia)}</a>` : `<span>${esc(f.licencia)}</span>`}</span>`;
