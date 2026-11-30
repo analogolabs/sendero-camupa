@@ -1,5 +1,14 @@
 # Backlog (el coordinador lo mantiene; orden = prioridad)
 
+## En revisión (rama `agente/estetica-referentes`, sin fusionar: la persona aprueba viéndola)
+- [x] Base sobria según referentes; Besley + Atkinson; sin logos ni créditos institucionales.
+- [x] Escena por etapas con bocetos botánicos SVG (por validar), riel bajo el dibujo, edad/altura y texto sincronizados.
+- [x] Fotos reales de referencia con créditos, página de créditos y uso sin señal.
+- [x] «Saberes propios»: varias voces, permiso doble, audios por voz (sin contenido todavía).
+- [ ] Revisión botánica de los bocetos y de la identificación de las fotos.
+- [ ] Taller con sabedoras y sabedores: nombre del apartado, orden de las voces y qué se publica.
+- [ ] Probar al sol en teléfonos reales y con lector de pantalla.
+
 ## Ahora
 - [ ] Probar la ficha en teléfono real (Android gama baja, a pleno sol) y anotar fallos de legibilidad y gestos.
 - [x] Silueta fantasma del adulto en «Hoy» (UX §3.1): hecha (tinta ~12 %, se desvanece al pasar a la etapa 2; sin escena en movimiento reducido).
@@ -21,10 +30,10 @@
 - [x] Auditoría de accesibilidad automática: contraste WCAG de los tokens claro, oscuro, sol y sol+oscuro: todos cumplen (tinta ≥ 12,7:1; tierra ≥ 7,2:1; texto acento ≥ 5,1:1; foco ≥ 7:1). Nombres accesibles, `lang` por idioma, `h1`, `main` y orden de foco correctos en inicio, catálogo, mapa, Más y ficha. Objetivos de 48 px en riel, Escuchar, botones del pie, mini-reproductor y franja. Pendiente: lector de pantalla real (VoiceOver/TalkBack).
 - [x] Rendimiento medido (Chromium headless sin GPU, CPU 6×, 3G rápida, ficha en 360×640 y 390×844): JS 36 KB gzip sin minificar (presupuesto 60 KB: cumple; CSS 9 KB, datos 11 KB, fuentes 304 KB), ficha pide ≈530 KB sin comprimir en 23 peticiones, primer pintado ≈0,87 s, escena e interactivo ≈3,2–3,6 s. Desplazamiento: 9–16 ms por cuadro (60 fps) hasta el 60 % del recorrido; en el árbol adulto (último 35 %) llegaba a 66–580 ms por cuadro (cuello: raster del lienzo, no JS). Se añadió degradación automática (1× y mitad de hojas): mediana del tramo final 582→60 ms (samán 360) y 107→17 ms (ceiba 390).
 - [ ] Rendimiento pendiente: en samán 360×640 el tramo final aún promedia ~60 ms por cuadro con CPU 6× sin GPU (no hay 60 fps); hay que medir en un Android real con GPU. Ideas si hace falta: precalcular las hojas en un lienzo aparte y estamparlo, o dibujar solo el delta. Minificar JS bajaría ~36→~22 KB (no necesario).
-- [ ] Accesibilidad (severidad media): el riel de edad mide 48×37 px a 360×640 (5 botones no caben en 184 px de alto) y queda sin separación; el selector ES/EN/DE mide 44×48 (a 360 px no cabe más sin sacar el indicador de red). Decisión de diseño: ¿riel de 3 puntos/compacto o más alto de escena en teléfonos bajos?
+- [x] (resuelto en la rama en revisión) Accesibilidad: el riel de edad medía 48×37 px a 360×640 (5 botones no caben en 184 px de alto) y queda sin separación; el selector ES/EN/DE mide 44×48 (a 360 px no cabe más sin sacar el indicador de red). Decisión de diseño: ¿riel de 3 puntos/compacto o más alto de escena en teléfonos bajos?
 - [ ] Accesibilidad (baja): enlace «Saltar al contenido» mide 44 px de alto al enfocarse; probar con VoiceOver/TalkBack (la nota de marca se anuncia como parte del nombre del botón; no hay región viva); los nombres científicos no llevan `lang="la"`.
 
 ## Bloqueado por decisión humana
 - Nombre definitivo del catálogo, logos PNUD/ASMUPROPAZ/CAMUPA y dominio (antes de imprimir QR).
 - Textos y datos reales validados por el equipo técnico y la comunidad.
-- Ilustraciones finales (encargo).
+- Ilustraciones finales (plan de producción).
