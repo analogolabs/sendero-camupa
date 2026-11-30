@@ -314,7 +314,8 @@ body.reduce .escena{visibility:visible}
 /* marcas tocables sobre la ilustración */
 .marcas{position:absolute;inset:0;z-index:4;pointer-events:none}
 .marca{position:absolute;left:-24px;top:-24px;width:var(--toque);height:var(--toque);display:grid;place-items:center;pointer-events:auto;touch-action:manipulation}
-.marca i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--tinta);background:var(--papel);color:var(--tinta);font:800 .875rem/1 var(--f-texto);font-style:normal;font-variant-numeric:lining-nums}
+.marca b{position:absolute;left:50%;top:50%;height:1.5px;margin-top:-.75px;background:var(--tinta);transform-origin:0 50%;pointer-events:none}
+.marca i{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--tinta);background:var(--papel);color:var(--tinta);font:800 .875rem/1 var(--f-texto);font-style:normal;font-variant-numeric:lining-nums}
 .marca[aria-expanded=true] i{background:var(--acento);border-color:var(--acento);color:var(--sobre-acento)}
 .marca:focus-visible{outline:none}
 .marca:focus-visible i{outline:3px solid var(--foco);outline-offset:3px}

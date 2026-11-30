@@ -128,7 +128,7 @@ function bind(root, e, beats) {
 
   /* marcas tocables: un botón real por detalle (objetivo 48 px) sobre el punto que la escena calcula; nota corta anclada */
   const marcas = e.etapas.flatMap((t, i) => (t.marcas || []).map((m, j) => ({ i, j, t: m.t })));
-  nota.insertAdjacentHTML('beforebegin', marcas.map(m => `<button type="button" class="marca" data-m="${m.i}:${m.j}" aria-expanded="false" aria-label="${m.t}" hidden><i aria-hidden="true">${m.j + 1}</i></button>`).join(''));
+  nota.insertAdjacentHTML('beforebegin', marcas.map(m => `<button type="button" class="marca" data-m="${m.i}:${m.j}" aria-expanded="false" aria-label="${m.t}" hidden><b aria-hidden="true"></b><i aria-hidden="true">${m.j + 1}</i></button>`).join(''));
   const mBtn = {}; mk.querySelectorAll('.marca').forEach(b => mBtn[b.dataset.m] = b);
   let abierta = null, pos = {}, fijo = null;
   const hoverOk = matchMedia('(hover:hover)');
@@ -169,11 +169,17 @@ function bind(root, e, beats) {
       let x = clamp(q.x, 26, W - 26), y = clamp(q.y, 26, H - 26);
       // dos detalles muy juntos no pueden pisarse: el segundo se aparta (áreas de 48 px sin solaparse)
       for (let t = 0; t < 10 && puestos.some(o => Math.abs(o.x - x) < 49 && Math.abs(o.y - y) < 49); t++) { x = clamp(x + lado * 26, 26, W - 26); if (x === 26 || x === W - 26) y = clamp(y - 26, 26, H - 26); }
-      puestos.push({ x, y }); pos[id] = { x, y };
+      puestos.push({ x, y }); pos[id] = { x, y, dx: q.x - x, dy: q.y - y };
     }
     for (const id in mBtn) {
       const p = pos[id], b = mBtn[id];
-      b.hidden = !p; if (p) b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; else if (abierta === id) soltar();
+      b.hidden = !p;
+      if (p) {
+        b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+        // si el botón se apartó para no pisar a otro, una línea lo une con el rasgo que señala
+        const d = Math.hypot(p.dx, p.dy), guia = b.firstElementChild;
+        guia.style.width = d > 16 ? d.toFixed(0) + 'px' : '0'; guia.style.rotate = Math.atan2(p.dy, p.dx).toFixed(3) + 'rad';
+      } else if (abierta === id) soltar();
     }
     colocar();
   };
