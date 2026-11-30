@@ -221,7 +221,7 @@ body{--pinh:calc(100svh - var(--bar) - var(--nav) - var(--safe-b) - var(--player
 .esc-fantasma svg{width:100%;height:100%;max-width:none}
 .esc-fantasma svg{opacity:.09}
 .ilus.esc-fantasma svg *{fill:var(--tinta)!important;stroke:none!important}
-.esc-fantasma span{position:absolute;left:50%;bottom:100%;translate:-50% 14px;white-space:nowrap;font-size:.8125rem;color:var(--tinta-2)}
+.esc-fantasma span{position:absolute;left:50%;top:0;translate:-50% -4px;text-align:center;text-wrap:balance;font-size:.8125rem;line-height:1.2;color:var(--tinta-2)}
 .lupa{position:absolute;left:0;top:0;margin:0;pointer-events:none}
 .lupa::before{content:"";position:absolute;inset:0;border:1.5px solid var(--tinta);border-radius:50%;background:var(--papel)}
 .lupa .ilus,.lupa .lupa-suelo{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;overflow:hidden}
@@ -330,8 +330,6 @@ body.reduce .escena{visibility:visible}
 .enlace svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4}
 .tira{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .tira li{display:flex;flex:0 0 100%;scroll-snap-align:start;min-width:0}
-/* con dos o más: todas iguales y la siguiente asoma, para que se note que hay más */
-.tira[data-n="2"] li,.tira[data-n="3"] li{flex-basis:84%}
 .voz-chip{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:4px 8px;text-align:left;border:1.5px solid var(--linea);border-radius:var(--radio);background:var(--papel-2)}
 .voz-chip.vacia{border-style:dashed;background:transparent}
 .voz-chip>span{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-width:0}
@@ -341,6 +339,14 @@ body.reduce .escena{visibility:visible}
 .voz-chip b{font-size:var(--t-menor);line-height:1.35}
 .voz-chip b .propia{font-size:1.15rem}
 .voz-chip small{font-size:.8125rem;line-height:1.3;color:var(--tinta-2)}
+/* dos o más voces: nunca una sola a la vista. Van lado a lado, iguales, en el orden de los datos; desde tres, la siguiente asoma */
+.voces-cab.varias{flex-direction:column;gap:0}
+.voces-cab.varias>.enlace{order:2;align-self:flex-end;flex-direction:row;gap:4px;max-width:none}
+.tira[data-n="2"] li{flex-basis:calc(50% - 4px)}
+.tira[data-n="3"] li{flex-basis:calc(46% - 4px)}
+.varias .voz-chip{gap:6px;padding-inline:6px}
+.varias .redondo{width:32px;height:32px}
+@media (min-width:900px){.tira[data-n="3"] li{flex-basis:calc(32% - 4px)}}
 .redondo{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--acento);color:var(--sobre-acento);font-style:normal}
 button.redondo{width:var(--toque);height:var(--toque)}
 .redondo svg{width:22px;height:22px;fill:currentColor}

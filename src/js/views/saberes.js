@@ -43,7 +43,7 @@ export function cabecera(e) {
     return `<li>${v.pronunciacion ? `<button type="button" class="voz-chip js-play" data-track="${esc(id)}-pron" aria-label="${esc(`${T.escucharPron}: ${v.nombre || quien(v)}`)}"><i class="redondo">${PLAY}</i>${dentro}</button>`
       : `<button type="button" class="voz-chip js-saberes" data-voz="${esc(id)}"><i class="redondo mudo" aria-hidden="true">–</i>${dentro}</button>`}</li>`;
   }).join('')}</ul>`;
-  return `<div class="voces-cab"><button type="button" class="enlace js-saberes">${esc(apartado().nombre)}${con.length > 1 ? ` · ${T.nVoces(con.length)}` : ''}<svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>${cuerpo}</div>`;
+  return `<div class="voces-cab${con.length > 1 ? ' varias' : ''}"><button type="button" class="enlace js-saberes">${esc(apartado().nombre)}${con.length > 1 ? ` · ${T.nVoces(con.length)}` : ''}<svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>${cuerpo}</div>`;
 }
 
 const fila = (k, v, vacio) => `<div class="campo${v ? '' : ' falta'}"><dt>${k}</dt><dd>${v || vacio}</dd></div>`;

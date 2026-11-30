@@ -109,17 +109,12 @@ export class Escena {
     this.persona.lastElementChild.textContent = `${fmt(PERSONA)} m`;
     this.persona.classList.toggle('chica', hp < 34);
 
-    // silueta de la adulta en «Hoy», sin escala
-    this.fantasma.classList.toggle('ver', k === 0 && !this.opts.sinFantasma && availTop > 110);
-    const AH = A[A.length - 1], alto = this.altos(availTop, ancho)[A.length - 1], sa = alto / (L.suelo - AH.caja[1]);
-    Object.assign(this.fantasma.style, { height: alto + 'px', width: (AH.caja[2] - AH.caja[0]) * sa + 'px', left: x0 + (ancho - (AH.caja[2] - AH.caja[0]) * sa) / 2 + 'px', top: suelo - alto + 'px' });
-
     // lupa: cuando la planta es de pocos píxeles
-    const lupa = k === 0 && H < 96 && availTop > 90;
+    const lupa = k === 0 && H < 96 && availTop > 90, D = lupa ? Math.round(Math.min(168, availTop * .76, ancho * .46)) : 0;
     this.lupa.hidden = !lupa;
     let mapear = (x, y) => [eje + (x - L.eje) * s, suelo + (y - L.suelo) * s];
     if (lupa) {
-      const D = Math.round(Math.min(168, availTop * .76, ancho * .46)), [bx0, by0, bx1, by1] = a.caja, lado = Math.max(bx1 - bx0, by1 - by0) * 1.12;
+      const [bx0, by0, bx1, by1] = a.caja, lado = Math.max(bx1 - bx0, by1 - by0) * 1.12;
       const vx = (bx0 + bx1) / 2 - lado / 2, vy = (by0 + by1) / 2 - lado / 2, lx = x1 - D, ly = Math.max(4, availTop * .04);
       Object.assign(this.lupa.style, { width: D + 'px', height: D + 'px', transform: `translate(${lx}px,${ly}px)` });
       const sl = this.lupa.querySelector('.lupa-suelo'), gy = (L.suelo - vy) / lado * D;
@@ -128,6 +123,12 @@ export class Escena {
       if (cont.dataset.v !== vista) { cont.dataset.v = vista; poner(cont, this.e.id, k, vista); }
       mapear = (x, y) => [lx + (x - vx) / lado * D, ly + (y - vy) / lado * D];
     }
+    // silueta de la adulta en «Hoy», sin escala; se corre a la izquierda si la lupa ocupa la derecha
+    this.fantasma.classList.toggle('ver', k === 0 && !this.opts.sinFantasma && availTop > 110);
+    const AH = A[A.length - 1], alto = this.altos(availTop, ancho)[A.length - 1], sa = alto / (L.suelo - AH.caja[1]), libre = ancho - D;
+    const wa = Math.min((AH.caja[2] - AH.caja[0]) * sa, libre), centro = x0 + libre / 2;
+    Object.assign(this.fantasma.style, { height: alto + 'px', width: wa + 'px', left: centro - wa / 2 + 'px', top: suelo - alto + 'px' });
+    this.fantasma.lastElementChild.style.width = Math.min(libre, 220) + 'px';
     this.opts.onMarks?.(k, (a.marcas || []).map(([x, y], j) => { const [px2, py] = mapear(x, y); return { j, x: px2, y: py }; }), { W, H: Hh });
   }
   destroy() { this.ro.disconnect(); }

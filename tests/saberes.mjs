@@ -69,7 +69,9 @@ for (const [n, puerto] of [[0, 4180], [1, 4181], [2, 4182], [6, 4186]]) {
       const r = await p.evaluate(() => {
         const chips = [...document.querySelectorAll('.voces-cab .voz-chip')], anchos = chips.map(x => Math.round(x.getBoundingClientRect().width)), pin = document.querySelector('.pin').getBoundingClientRect();
         const visible = chips[0]?.getBoundingClientRect();
-        return { chips: chips.length, iguales: new Set(anchos).size <= 1, arriba: visible && visible.bottom < innerHeight, dx: document.documentElement.scrollWidth - innerWidth,
+        const caja = document.querySelector('.tira')?.getBoundingClientRect();
+        const enteras = caja ? chips.filter(x => { const r = x.getBoundingClientRect(); return r.left >= caja.left - 1 && r.right <= caja.right + 1; }).length : chips.length;
+        return { enteras, chips: chips.length, iguales: new Set(anchos).size <= 1, arriba: visible && visible.bottom < innerHeight, dx: document.documentElement.scrollWidth - innerWidth,
           escena: document.querySelector('.escena').clientHeight, cabe: [...document.querySelectorAll('.pin .copy .slide.on, .pin.en-intro .slide.intro')].every(s => s.getBoundingClientRect().bottom <= pin.bottom + 1),
           tarjetas: document.querySelectorAll('#saberes .pila>.voz').length, abiertas: document.querySelectorAll('#saberes details[open]').length, vacia: !!document.querySelector('#saberes .voz.vacia'),
           deshab: [...document.querySelectorAll('.voces-cab button:disabled, #saberes button:disabled')].length, texto: document.body.innerText,
@@ -77,6 +79,7 @@ for (const [n, puerto] of [[0, 4180], [1, 4181], [2, 4182], [6, 4186]]) {
       });
       ok(r.chips === Math.max(n, 1) && r.iguales && r.arriba && r.dx <= 0 && r.cabe && r.escena >= 100, `${n} voces ${w}×${h}: ${r.chips} nombre(s) en la primera pantalla, mismo tamaño, sin desbordes (escena ${r.escena}px)`);
       ok(r.tarjetas === n && r.abiertas === (n === 1 ? 1 : 0) && r.vacia === !n && r.primero === 'saberes' && !r.texto.includes('NO-PUBLICAR') && !errs.length, `${n} voces ${w}×${h}: apartado primero, ${r.tarjetas} voces, ninguna destacada${errs.length ? ' ' + errs : ''}`);
+      ok(r.enteras >= Math.min(Math.max(n, 1), 2), `${n} voces ${w}: ninguna voz queda sola a la vista (${r.enteras} completas)`);
       if (!n) ok(r.deshab === 2 && r.texto.includes('Por recoger con la comunidad'), `0 voces ${w}: «Por recoger con la comunidad» y audio deshabilitado con explicación`);
       if (capturas) { await p.evaluate(() => document.querySelector('#saberes').scrollIntoView()); await p.waitForTimeout(500); await p.screenshot({ path: `${capturas}/saberes-${n}voces-${w}-apartado.jpg`, type: 'jpeg', quality: 70 }); }
       if (n) {
