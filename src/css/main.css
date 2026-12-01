@@ -1,5 +1,5 @@
 /* ============================================================
-   Sendero Camupa · «El pliego», versión sobria
+   Sendero de la comunidad Camupa · versión sobria
    Fondo claro y liso, tinta casi negra, un acento por especie,
    letra de lectura de 18 px. Nada flota sobre el contenido.
    ============================================================ */
@@ -86,7 +86,8 @@ p{text-wrap:pretty;hyphens:auto}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:var(--toque);margin-right:auto;min-width:0}
 .brand-mark{flex:none;width:14px;height:28px;background:var(--acento);border-radius:2px}
 .brand-name{font:500 1.05rem/1.1 var(--f-titulo)}
-.brand-name b{font-weight:800}
+.brand-name b{display:block;font-weight:800}
+.brand-name small{display:block;font:600 .75rem/1.15 var(--f-texto);white-space:nowrap}
 .top-tools{flex:none;display:flex;align-items:center;gap:12px}
 .net{flex:none;display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:.875rem;color:var(--tinta-2);min-height:32px;padding:0 2px}
 .net svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2}
@@ -112,7 +113,7 @@ body.nav-oculta .nav{translate:0 100%}
   .top-tools{margin-left:auto;order:3}
   .top{gap:0}
 }
-@media (max-width:420px){.top{gap:8px;padding-inline:12px}.top-tools{gap:6px}.brand{flex:0 1 auto;gap:8px}.brand-name{font-size:.95rem;min-width:0}.top:has(.net[data-s=sin]) .brand-name{display:none}}
+@media (max-width:420px){.top{gap:8px;padding-inline:12px}.top-tools{gap:6px}.brand{flex:0 1 auto;gap:8px}.brand-name{font-size:.92rem;min-width:0}.brand-name small{font-size:.68rem}.top:has(.net[data-s=sin]) .brand-name{display:none}}
 
 /* ---------- botones ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;font:750 1rem/1.15 var(--f-texto);text-align:center;text-decoration:none;background:var(--acento);color:var(--sobre-acento);border:2px solid var(--acento);border-radius:var(--radio)}
@@ -512,3 +513,5 @@ main>.franja{width:min(100% - 2*var(--margen),72rem);margin:16px auto 0}
   .slide{display:block!important}.resto{display:inline}.mas-texto{display:none}
   body{padding:0}
 }
+
+@media (max-width:379px){.top .brand{gap:6px}.brand-name small{font-size:.66rem}.top .net[data-s=ok],.top .net[data-s=guardado]{display:none}}

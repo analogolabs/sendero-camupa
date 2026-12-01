@@ -50,7 +50,7 @@ export function play(track) {
   au.addEventListener('loadedmetadata', () => { if (meta === track && saved > 3 && saved < au.duration - 3) au.currentTime = saved; }, { once: true });
   show(); fillMeta(); au.playbackRate = speed; au.play().catch(() => {});
 }
-function media() { if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: meta.title, artist: 'Sendero Camupa' }); }
+function media() { if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: meta.title, artist: S.T.nombre }); }
 function fillMeta() {
   const r = el(); r.querySelector('#pl-tit').textContent = meta.title;
   const trc = r.querySelector('#pl-trc'); trc.textContent = meta.transcript || ''; if (meta.lang) trc.lang = meta.lang; else trc.removeAttribute('lang');

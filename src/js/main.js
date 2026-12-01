@@ -1,4 +1,4 @@
-import { BASE, url, store, reduceMotion, NOMBRE } from './config.js';
+import { BASE, url, store, reduceMotion } from './config.js';
 import { S, loadBase, setLang, initialLang, UI } from './i18n.js';
 import { ic, ICONS, netIcon } from './ui.js';
 import { pintarFiguras } from './escena.js';
@@ -24,6 +24,8 @@ const ctx = {
 /* ---------- cáscara: navegación, idioma, estado de red ---------- */
 const RUTAS = [['', 'sendero'], ['catalogo', 'catalogo'], ['mapa', 'mapa'], ['mas', 'mas']];
 function chrome() {
+  const marca = document.querySelector('.brand'), [m1, m2] = S.T.marca;
+  marca.querySelector('.brand-name').innerHTML = `<b>${m1}</b><small>${m2}</small>`; marca.setAttribute('aria-label', S.T.nombre);
   const { T } = S;
   $nav.innerHTML = RUTAS.map(([r, ico], i) => `<a href="${url(r)}" data-link data-r="${r}">${ic(ICONS[ico])}${T.nav[i]}</a>`).join('');
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lang));
@@ -79,8 +81,8 @@ function resolver() {
 function render(keep) {
   const y = scrollY; cleanup?.(); cleanup = null; Player.detach();
   const { v, key } = resolver();
-  $app.innerHTML = v.html + (key === 'ficha' ? '' : `<footer class="pie"><b>${NOMBRE}</b> · <a href="${url('creditos')}" data-link>${S.T.creditosT}</a></footer>`);
-  document.title = v.title ? `${v.title} · ${NOMBRE}` : NOMBRE;
+  $app.innerHTML = v.html + (key === 'ficha' ? '' : `<footer class="pie"><b>${S.T.nombre}</b> · <a href="${url('creditos')}" data-link>${S.T.creditosT}</a></footer>`);
+  document.title = v.title ? `${v.title} · ${S.T.nombre}` : S.T.nombre;
   marcarNav();
   document.body.classList.remove('nav-oculta');
   const especie = $app.querySelector('.ficha')?.dataset.id; if (especie) document.body.dataset.e = especie; else delete document.body.dataset.e;

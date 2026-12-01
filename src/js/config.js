@@ -9,7 +9,6 @@ export const url = p => {
 };
 export const LANGS = ['es', 'en', 'de'];
 export const LOC = { es: 'es-CO', en: 'en', de: 'de' };
-export const NOMBRE = 'Sendero Camupa';          // nombre provisional del catálogo
 export const store = {
   get: k => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
