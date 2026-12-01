@@ -48,6 +48,11 @@ self.addEventListener('fetch', e => {
       fetch(req).then(r => { if (r.ok) c.put(SHELL, r); }).catch(() => {});
       return hit || fetch(req);
     }
+    // saberes: primero la red, para que un permiso retirado deje de verse en la primera apertura con señal
+    if (url.pathname.endsWith('/data/saberes.json')) {
+      try { const r = await fetch(req); if (r.ok) { c.put(req, r.clone()); return r; } } catch {}
+      return (await c.match(req)) || Response.error();
+    }
     const hit = await c.match(req, { ignoreSearch: true });
     if (hit) {
       if (req.headers.has('range')) return rango(req, hit);
@@ -55,6 +60,10 @@ self.addEventListener('fetch', e => {
       return hit;
     }
     try { return await fetch(req); }
-    catch { return Response.error(); }
+    catch {
+      // sin señal y sin la foto grande guardada: sirve la pequeña, que va en el precaché
+      if (/\/fotos\/.+-960\.webp$/.test(url.pathname)) { const chica = await c.match(url.pathname.replace(/-960\.webp$/, '-480.webp')); if (chica) return chica; }
+      return Response.error();
+    }
   })());
 });

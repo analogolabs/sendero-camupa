@@ -1,0 +1,2 @@
+Grabaciones en lengua propia: solo voces reales de personas de la comunidad, con permiso registrado en data/saberes.json.
+Nunca voces sintéticas, clonadas ni imitadas. Ver README.md («Agregar saberes y voces»).

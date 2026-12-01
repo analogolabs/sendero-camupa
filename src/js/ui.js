@@ -10,19 +10,16 @@ export const ICONS = {
   mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
   mas: 'M4 7h16M4 12h16M4 17h10'
 };
-let uid = 0;
-/* Sello circular de estación: doble filete, «ESTACIÓN» en curva y número grande */
-export function sello(n, word = 'ESTACIÓN', size = 104, cls = '') {
-  const id = 'sp' + (++uid);
-  return `<svg class="sello ${cls}" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${word} ${n}">
-    <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="1"/>
-    <defs><path id="${id}" d="M50 50m-34 0a34 34 0 1 1 68 0"/></defs>
-    <text><textPath href="#${id}" startOffset="50%" text-anchor="middle">${word.toUpperCase()}</textPath></text>
-    <text class="num" x="50" y="68" text-anchor="middle">${n}</text></svg>`;
-}
+/* número de estación: confirma «estoy frente a este árbol» */
+export const num = (n, label) => `<span class="num"${label ? ` role="img" aria-label="${label} ${n}"` : ' aria-hidden="true"'}>${n}</span>`;
 export const netIcon = on => on
   ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-3M9 18v-7M14 18V7M19 18V4"/></svg>'
   : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-3M9 18v-7M14 18V7M19 18V4"/><path d="M3 3l18 18"/></svg>';
-/* Imagen final solo si figura en ilus/manifest.json (contrato ilus/<especie>/<tipo>.webp); si no, nada: queda la maqueta (canvas) */
-export const ilusImg = (id, tipo = 'habito') => S.ILUS?.[id]?.includes(tipo)
-  ? `<img src="${url(`ilus/${id}/${tipo}.webp`)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* ilustración de una etapa (la rellena escena.pintarFiguras) */
+export const figura = (id, k, alt) => `<div class="fig ilus" data-fig="${id}:${k}" role="img" aria-label="${esc(alt)}"></div>`;
+
+/* fotografías de referencia (data: fotos/fotos.json) */
+export const foto = id => S.FOTOS?.find(f => f.id === id);
+export const fotoImg = (f, alt, sizes) => `<img${f.alto > f.ancho ? ' class="alta"' : ''} src="${url(`fotos/${f.id}-480.webp`)}" srcset="${url(`fotos/${f.id}-480.webp`)} 480w, ${url(`fotos/${f.id}-960.webp`)} ${f.ancho}w" sizes="${sizes}" width="${f.ancho}" height="${f.alto}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+export const credito = f => `<span class="credito"><a href="${esc(f.fuente)}" target="_blank" rel="noopener">${esc(f.autor)}</a>${f.licencia_url ? `<a href="${esc(f.licencia_url)}" target="_blank" rel="noopener license">${esc(f.licencia)}</a>` : `<span>${esc(f.licencia)}</span>`}</span>`;

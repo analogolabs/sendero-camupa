@@ -1,0 +1,10 @@
+{
+  "apartado": {
+    "nombre": { "es": "Saberes propios", "en": "Our own knowledge", "de": "Eigenes Wissen" },
+    "acordado": false
+  },
+  "especies": {
+    "ceiba": [],
+    "saman": []
+  }
+}

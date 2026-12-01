@@ -1,10 +1,10 @@
 {
-  "name": "Sendero Camupa",
-  "short_name": "Camupa",
-  "description": "Catálogo digital del sendero de especies nativas de Camupa",
+  "name": "Sendero de la comunidad Camupa",
+  "short_name": "El sendero",
+  "description": "Catálogo digital del sendero de especies nativas de la comunidad Camupa",
   "display": "standalone",
-  "background_color": "#F3EBDA",
-  "theme_color": "#F3EBDA",
+  "background_color": "#FAF8F3",
+  "theme_color": "#FAF8F3",
   "lang": "es",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
