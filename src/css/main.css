@@ -20,7 +20,7 @@
   --f-texto:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-propia:"Sendero Propia","Gentium Plus","Charis SIL","Noto Serif",serif;
   --t-menor:.9375rem; --t-base:1.125rem;
-  --toque:48px; --bar:56px; --nav:64px; --player:0px; --margen:20px; --radio:10px;
+  --toque:48px; --proto:18px; --bar:calc(56px + var(--proto)); --nav:64px; --player:0px; --margen:20px; --radio:10px;
   --safe-b:env(safe-area-inset-bottom,0px);
   --d-micro:120ms; --d-pagina:320ms; --d-escena:640ms; --e-suave:cubic-bezier(.22,.8,.24,1);
 }
@@ -82,7 +82,8 @@ p{text-wrap:pretty;hyphens:auto}
 .aviso a{display:inline-flex;align-items:center;min-height:var(--toque)}
 
 /* ---------- cabecera y navegación ---------- */
-.top{position:sticky;top:0;z-index:30;height:var(--bar);padding:0 var(--margen);display:flex;align-items:center;gap:16px;background:var(--papel);border-bottom:1px solid var(--linea)}
+.proto{position:absolute;inset:0 0 auto;height:var(--proto);margin:0;display:flex;align-items:center;justify-content:center;background:var(--tinta);color:var(--papel);font:700 .72rem/1 var(--f-texto);white-space:nowrap}
+.top{position:sticky;top:0;z-index:30;height:var(--bar);padding:var(--proto) var(--margen) 0;display:flex;align-items:center;gap:16px;background:var(--papel);border-bottom:1px solid var(--linea)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:var(--toque);margin-right:auto;min-width:0}
 .brand-mark{flex:none;width:14px;height:28px;background:var(--acento);border-radius:2px}
 .brand-name{font:500 1.05rem/1.1 var(--f-titulo)}

@@ -26,7 +26,7 @@ export const UI = {
     nVoces: n => `${n} ${n === 1 ? 'voz' : 'voces'}`, vNombre: 'Nombre en lengua propia', vLengua: 'Lengua y pueblo', vPron: 'Pronunciación', vSaber: 'El árbol desde el saber propio', vTerr: 'Conexión con el territorio', vUsos: 'Usos y significado sociocultural', vHist: 'Relatos', vCred: 'Quién lo comparte, fecha y permiso',
     escucharPron: 'Escuchar pronunciación', escucharRel: 'Escuchar el relato', sinGrabC: 'Sin grabación', sinGrabacion: 'Aún no hay grabación. Solo se publica la voz real de una persona de la comunidad, con su permiso. No se usan voces sintéticas.', leerVoz: 'Leer lo que comparte', sinNombre: 'Voz sin nombre',
     comparte: 'Comparte', pronuncia: 'Pronuncia', narra: 'Narra', registra: 'Registra', fecha: 'Fecha', permisoP: 'Permiso de la persona', permisoI: 'Permiso de la instancia propia',
-    noEncontrada: 'Esta página no existe', noEncP: 'Puede que el código QR sea antiguo. Mira todas las estaciones del sendero.',
+    proto: 'Prototipo · contenido por validar', noEncontrada: 'Esta página no existe', noEncP: 'Puede que el código QR sea antiguo. Mira todas las estaciones del sendero.',
     pie: 'Contenido de ejemplo para el prototipo. Datos y textos por validar con el equipo técnico y con la comunidad.'
   },
   en: {
@@ -55,7 +55,7 @@ export const UI = {
     nVoces: n => `${n} ${n === 1 ? 'voice' : 'voices'}`, vNombre: 'Name in their own language', vLengua: 'Language and people', vPron: 'Pronunciation', vSaber: 'The tree in their own knowledge', vTerr: 'Connection with the territory', vUsos: 'Uses and social and cultural meaning', vHist: 'Stories', vCred: 'Shared by, date and permission',
     escucharPron: 'Hear the pronunciation', escucharRel: 'Hear the story', sinGrabC: 'No recording', sinGrabacion: 'No recording yet. Only the real voice of a community member is published, with permission. No synthetic voices are used.', leerVoz: 'Read what they share', sinNombre: 'Unnamed voice',
     comparte: 'Shared by', pronuncia: 'Pronounced by', narra: 'Told by', registra: 'Recorded by', fecha: 'Date', permisoP: 'Personal permission', permisoI: 'Permission from the community authority',
-    noEncontrada: 'This page does not exist', noEncP: 'The QR code may be old. See all the stations on the trail.',
+    proto: 'Prototype · content not yet validated', noEncontrada: 'This page does not exist', noEncP: 'The QR code may be old. See all the stations on the trail.',
     pie: 'Sample content for the prototype. Data and texts still to be validated with the technical team and the community.'
   },
   de: {
@@ -84,7 +84,7 @@ export const UI = {
     nVoces: n => `${n} ${n === 1 ? 'Stimme' : 'Stimmen'}`, vNombre: 'Name in eigener Sprache', vLengua: 'Sprache und Volk', vPron: 'Aussprache', vSaber: 'Der Baum im eigenen Wissen', vTerr: 'Verbindung zum Territorium', vUsos: 'Nutzung, soziale und kulturelle Bedeutung', vHist: 'Erzählungen', vCred: 'Wer teilt, Datum und Erlaubnis',
     escucharPron: 'Aussprache anhören', escucharRel: 'Erzählung anhören', sinGrabC: 'Keine Aufnahme', sinGrabacion: 'Noch keine Aufnahme. Veröffentlicht wird nur die echte Stimme eines Gemeinschaftsmitglieds, mit Erlaubnis. Keine synthetischen Stimmen.', leerVoz: 'Lesen, was geteilt wird', sinNombre: 'Stimme ohne Namen',
     comparte: 'Geteilt von', pronuncia: 'Gesprochen von', narra: 'Erzählt von', registra: 'Aufgezeichnet von', fecha: 'Datum', permisoP: 'Erlaubnis der Person', permisoI: 'Erlaubnis der eigenen Instanz',
-    noEncontrada: 'Diese Seite gibt es nicht', noEncP: 'Vielleicht ist der QR-Code alt. Sieh dir alle Stationen des Wegs an.',
+    proto: 'Prototyp · Inhalte noch nicht geprüft', noEncontrada: 'Diese Seite gibt es nicht', noEncP: 'Vielleicht ist der QR-Code alt. Sieh dir alle Stationen des Wegs an.',
     pie: 'Beispielinhalt für den Prototyp. Daten und Texte noch mit dem Fachteam und der Gemeinde zu prüfen.'
   }
 };

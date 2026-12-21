@@ -24,6 +24,7 @@ const ctx = {
 /* ---------- cáscara: navegación, idioma, estado de red ---------- */
 const RUTAS = [['', 'sendero'], ['catalogo', 'catalogo'], ['mapa', 'mapa'], ['mas', 'mas']];
 function chrome() {
+  document.getElementById('proto').textContent = S.T.proto;
   const marca = document.querySelector('.brand'), [m1, m2] = S.T.marca;
   marca.querySelector('.brand-name').innerHTML = `<b>${m1}</b><small>${m2}</small>`; marca.setAttribute('aria-label', S.T.nombre);
   const { T } = S;
