@@ -63,10 +63,10 @@ export function build() {
   // precaché: todo salvo audios y fotos grandes (van en el «paquete completo», ver js/offline.js). Sin señal, la foto
   // grande que falte se sustituye por la pequeña (sw.js). Textos de licencia y notas tampoco se precargan.
   const pre = walk(dist).map(f => relative(dist, f).split(sep).join('/'))
-    .filter(f => !/^audio\//.test(f) && !/-960\.webp$/.test(f) && !/\.(md|txt)$/.test(f) && f !== 'sw.js' && f !== '404.html' && !/\/index\.html$/.test(f))
+    .filter(f => !/^(audio|piloto)\//.test(f) && !/-960\.webp$/.test(f) && !/\.(md|txt)$/.test(f) && f !== 'sw.js' && f !== '404.html' && !/\/index\.html$/.test(f))
     .map(f => f === 'index.html' ? BASE : BASE + f);
   const sw = readFileSync(join(src, 'sw.js'), 'utf8')
-    .replace('__VERSION__', VERSION).replace('__BASE__', BASE).replace('__PRECACHE__', JSON.stringify(pre));
+    .replace('__VERSION__', VERSION).replaceAll('__BASE__', BASE).replace('__PRECACHE__', JSON.stringify(pre));
   writeFileSync(join(dist, 'sw.js'), sw);
 
   writeFileSync(join(dist, '.nojekyll'), '');

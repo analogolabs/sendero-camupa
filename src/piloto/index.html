@@ -1,0 +1,99 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>Piloto del mapa · Sendero Camupa</title>
+<link rel="stylesheet" href="maplibre/maplibre-gl.css">
+<style>
+@font-face{font-family:Besley;src:url(../fonts/besley-var.woff2) format("woff2");font-weight:400 900}
+@font-face{font-family:Atk;src:url(../fonts/atkinson-next-var.woff2) format("woff2");font-weight:200 800}
+:root{--papel:#FAF8F3;--papel2:#F0ECE2;--tinta:#17130E;--tinta2:#40372B;--acento:#1F5233}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#2b3a2a;color:var(--tinta);font:1rem/1.45 Atk,system-ui,sans-serif}
+#mapa{position:absolute;inset:0}button,label.b,a.b{text-decoration:none;font:600 1rem/1.2 Atk,system-ui,sans-serif;min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--papel);color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button.p{background:var(--acento);color:#fff}button:focus-visible,label.b:focus-within,a.b:focus-visible,input:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #1C4E8A}
+h1,h2{font-family:Besley,Georgia,serif;margin:0;line-height:1.12;text-wrap:balance}
+.panel{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;background:var(--papel);border-radius:14px;padding:18px;max-height:72vh;overflow:auto}
+.panel h1{font-size:1.7rem}.panel p{margin:8px 0 14px;color:var(--tinta2)}.fila{display:flex;gap:8px;flex-wrap:wrap}.fila>*{flex:1 1 auto}.panel .s{background:var(--papel2)}
+#arriba{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));left:12px;right:64px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.chip{background:rgba(23,19,14,.82);color:#fff;border-radius:8px;padding:6px 10px;font-size:.92rem;max-width:100%}
+.est{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;background:var(--acento);color:#fff;font:700 1.15rem Besley,serif}
+.est[aria-pressed=true]{outline:4px solid #fff;outline-offset:3px}.yo{width:22px;height:22px;border-radius:50%;background:#1C6FD0;border:4px solid #fff}
+#arte{display:block;width:100%;height:min(30vh,270px);object-fit:contain;background:var(--papel2);border-radius:10px;margin:12px 0 4px}
+#edad{width:100%;height:40px;accent-color:var(--acento);margin:0}.cab{display:flex;justify-content:space-between;gap:8px;align-items:start}.cab i{color:var(--tinta2)}
+#ajustes summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;margin-top:6px}#ajustes summary::before{content:"+";margin-right:8px}#ajustes[open] summary::before{content:"–"}#ajustes .fila>*{flex:1 1 100%}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+@media(max-height:560px) and (orientation:landscape){.panel{max-width:360px;max-height:86vh;bottom:8px}}
+</style></head><body>
+<div id="mapa"></div>
+<div id="arriba"><div class="chip" id="demo">Prototipo · trazo de ejemplo, no es el sendero real</div><div class="chip" id="fecha" role="status">Buscando la fecha de la imagen…</div><div class="chip" id="msg" role="status" hidden></div></div>
+<section class="panel" id="inicio"><h1>Un bosque que se siembra entre todos</h1><p id="texto">Recorre el sendero desde el aire y toca una estación para ver crecer su árbol.</p>
+<div class="fila"><button class="p" id="iniciar">Iniciar recorrido</button><button class="s" id="donde">Dónde estoy</button></div>
+<details id="ajustes"><summary>Ajustar el piloto</summary><div class="fila"><button class="s" id="capa">Ver Sentinel-2 (menos detalle)</button><button class="s" id="mover">Poner el ejemplo en el centro del mapa</button><label class="b s">Cargar track GPX o KML<input type="file" id="track" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"></label></div></details></section>
+<section class="panel" id="paseo" hidden><div class="fila"><button class="p" id="pausa">Pausar</button><button class="s" id="salir">Terminar</button></div></section>
+<section class="panel" id="ficha" hidden aria-live="polite"><div class="cab"><div><h2 id="nombre"></h2><i id="cient"></i></div><button class="s" id="cerrar">Cerrar</button></div><div id="crece"><img id="arte" alt=""><b id="etapa"></b><input id="edad" type="range" min="0" max="4" step="1" aria-label="Edad del árbol"></div><p id="dato"></p><div class="fila"><button class="p" id="seguir" hidden>Seguir el recorrido</button><a id="abrirficha" class="b s" href="../">Abrir ficha</a></div></section>
+<script src="maplibre/maplibre-gl.js"></script>
+<script type="module">
+// Los textos y las ilustraciones son los mismos del catálogo.
+const [{especies},{especies:ilus}]=await Promise.all(['../data/especies.json','../ilus/manifest.json'].map(u=>fetch(u).then(r=>r.json())));
+const ESP=especies.map(e=>({...e,etapas:e.etapas.map((s,i)=>({...s,svg:'../ilus/'+(ilus[e.id].etapas[i].archivo||`${e.id}_etapa-${i+1}.svg`)}))}));
+// Centro aproximado del Antiguo ETCR Agua Bonita, leído de la captura. Se reemplaza por el track.
+const CENTRO=[-75.390,1.530];
+const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let centro=CENTRO,linea=[],ests=[],marcas=[],tour=null,yo=null,esriOn=true,cont=null,abierta=null,espera;
+const M=111320,cosl=()=>Math.cos(centro[1]*Math.PI/180);
+const demo=c=>{const k=Math.cos(c[1]*Math.PI/180);return [[-95,-70],[-70,-45],[-62,-10],[-35,8],[-8,-12],[22,-30],[48,-12],[44,22],[14,42],[-12,60],[8,85],[45,80],[82,92]].map(([x,y])=>[c[0]+x/M/k,c[1]+y/M])};
+const suave=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c;for(let j=0;j<8;j++){const t=j/8;o.push([0,1].map(n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t)))}}o.push(p.at(-1));return o};
+const dist=(a,b)=>Math.hypot((b[0]-a[0])*M*cosl(),(b[1]-a[1])*M);
+const acum=()=>{let s=0;return linea.map((p,i)=>i?s+=dist(linea[i-1],p):0)};
+const en=(ac,d)=>{let i=ac.findIndex(v=>v>=d);if(i<0)return linea.at(-1);if(i<1)return linea[0];const t=(d-ac[i-1])/((ac[i]-ac[i-1])||1);return [0,1].map(n=>linea[i-1][n]+(linea[i][n]-linea[i-1][n])*t)};
+const rumbo=(a,b)=>Math.atan2((b[0]-a[0])*cosl(),b[1]-a[1])*180/Math.PI;
+function aviso(t){$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(espera);if(t)espera=setTimeout(()=>$('msg').hidden=true,7000)}
+const map=new maplibregl.Map({container:'mapa',center:CENTRO,zoom:13,pitch:0,maxPitch:75,maxZoom:20,attributionControl:false,style:{version:8,sources:{
+ esri:{type:'raster',tiles:['https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false'],tileSize:256,maxzoom:18,attribution:'Imagen: Esri, Vantor, Earthstar Geographics'},
+ s2:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14,attribution:'Sentinel-2 cloudless 2020 por EOX, datos Copernicus modificados'},
+ dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:13,attribution:'Relieve: Terrain Tiles (AWS)'},
+ track:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+ layers:[{id:'fondo',type:'background',paint:{'background-color':'#2b3a2a'}},{id:'s2',type:'raster',source:'s2',layout:{visibility:'none'}},{id:'esri',type:'raster',source:'esri'},
+ {id:'t1',type:'line',source:'track',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#17130E','line-width':9,'line-opacity':.6}},{id:'t2',type:'line',source:'track',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#FFD25A','line-width':5}}],
+ terrain:{source:'dem',exaggeration:1.3},sky:{'sky-color':'#8fb7d6','horizon-color':'#e6ecea','fog-color':'#dfe6df','sky-horizon-blend':.6}}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+map.addControl(new maplibregl.AttributionControl({compact:true}),'top-right');
+let fallos=0;map.on('error',e=>{if(e.sourceId==='esri'&&e.error?.status!==404&&++fallos===4)aviso('No carga la imagen satelital. Revisa la conexión.')});
+function pintar(){map.getSource('track').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:linea}});marcas.forEach(m=>m.remove());
+ marcas=ests.map((e,i)=>{const b=document.createElement('button');b.className='est';b.textContent=i+1;b.setAttribute('aria-label','Estación '+(i+1)+', '+e.nombre);b.setAttribute('aria-pressed','false');b.onclick=ev=>{ev.stopPropagation();abrir(i)};return new maplibregl.Marker({element:b}).setLngLat(e.p).addTo(map)})}
+function encuadrar(d=2600){$('ajustes').open=false;const b=new maplibregl.LngLatBounds();linea.forEach(p=>b.extend(p));map.fitBounds(b,{padding:{top:120,bottom:Math.min(300,innerHeight*.38),left:50,right:60},pitch:58,bearing:-20,maxZoom:18.5,duration:quieto?0:d})}
+function ejemplo(c){centro=c;linea=suave(demo(c));const ac=acum(),t=ac.at(-1);ests=ESP.map((e,i)=>({nombre:e.nombre,esp:e,p:en(ac,t*(i?.74:.3))}));$('demo').textContent='Prototipo · trazo de ejemplo, no es el sendero real';pintar();encuadrar();fecha()}
+async function fecha(){const c=centro,el=$('fecha');if(!esriOn){el.textContent='Sentinel-2: mosaico de 2020, 10 m por píxel';return}
+ el.textContent='Buscando la fecha de la imagen…';
+ try{const d=.002,q=new URLSearchParams({geometry:c.join(','),geometryType:'esriGeometryPoint',sr:4326,layers:'all',tolerance:1,mapExtent:[c[0]-d,c[1]-d,c[0]+d,c[1]+d].join(','),imageDisplay:'800,800,96',returnGeometry:false,f:'json'});
+  const r=await fetch('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?'+q).then(r=>r.json());
+  const l=(r.results||[]).map(({attributes:a})=>{const k=re=>{const x=Object.keys(a).find(x=>re.test(x));return x&&a[x]};let f=String(k(/^(SRC_DATE|DATE)\b(?!2)/i)||'');const m=f.match(/^(\d{4})(\d\d)(\d\d)$/);if(m)f=m[3]+'/'+m[2]+'/'+m[1];return{f,res:parseFloat(k(/RES/i))}}).filter(x=>x.f&&x.f!=='Null'&&x.res>0).sort((a,b)=>a.res-b.res)[0];
+  if(c!==centro||!esriOn)return;el.textContent=l?'Imagen tomada: '+l.f+' · '+String(l.res).replace('.',',')+' m por píxel':'Esri no informa la fecha en este punto'}
+ catch{if(c===centro&&esriOn)el.textContent='No se pudo consultar la fecha de la imagen'}}
+function panel(id){['inicio','paseo','ficha'].forEach(x=>$(x).hidden=x!==id)}
+function etapa(){const e=ests[abierta]?.esp;if(!e)return;const s=e.etapas[+$('edad').value];$('arte').src=s.svg;$('arte').alt=e.nombre+', '+s.etiqueta;$('etapa').textContent=s.etiqueta+' · '+s.titulo;$('dato').textContent=s.dato+'. Ilustración provisional.';$('edad').setAttribute('aria-valuetext',s.etiqueta)}
+function crecer(){clearInterval(cont);$('edad').value=quieto?4:0;etapa();if(!quieto)cont=setInterval(()=>{if(+$('edad').value>=4)return clearInterval(cont);$('edad').value++;etapa()},1300)}
+function abrir(i,volar=true){if(tour)tour.on=false;abierta=i;const e=ests[i];$('nombre').textContent=e.nombre;$('cient').textContent=e.esp?.cientifico||'';$('crece').hidden=!e.esp;$('abrirficha').hidden=!e.esp;if(e.esp)$('abrirficha').href='../e/'+e.esp.id+'/';$('seguir').hidden=!tour;marcas.forEach((m,j)=>m.getElement().setAttribute('aria-pressed',i===j));panel('ficha');if(e.esp)crecer();else $('dato').textContent='Punto del track, todavía sin especie asignada.';
+ if(volar)map.easeTo({center:e.p,zoom:18.6,pitch:62,padding:{bottom:innerWidth<700?innerHeight*.45:0},duration:quieto?0:1400})}
+function cerrar(){clearInterval(cont);abierta=null;marcas.forEach(m=>m.getElement().setAttribute('aria-pressed','false'))}
+function iniciar(){const ac=acum(),t=ac.at(-1);tour={ac,t,d:0,on:false,vis:new Set(),b:rumbo(linea[0],en(ac,t*.05)),paradas:ests.map((e,i)=>{let m=1e9,d=0;linea.forEach((p,j)=>{const x=dist(p,e.p);if(x<m){m=x;d=ac[j]}});return{i,d}}).sort((a,b)=>a.d-b.d),dur:Math.min(120,Math.max(30,t/9))};
+ map.setPadding({top:0,bottom:0,left:0,right:0});panel('paseo');$('pausa').textContent='Pausar';if(quieto)return parada();
+ const yoT=tour;map.easeTo({center:linea[0],zoom:18.7,pitch:68,bearing:tour.b,duration:2200});setTimeout(()=>{if(tour===yoT&&$('ficha').hidden&&$('pausa').textContent==='Pausar')andar()},2300)}
+function parada(){const p=tour.paradas.find(p=>!tour.vis.has(p.i));if(!p)return fin();tour.vis.add(p.i);tour.d=p.d;abrir(p.i)}
+function andar(){if(!tour)return;panel('paseo');$('pausa').textContent='Pausar';tour.on=true;let u=performance.now();const T=tour;const paso=n=>{if(tour!==T||!T.on)return;const dt=Math.min(.1,(n-u)/1000);u=n;T.d+=T.t/T.dur*dt;
+  const p=T.paradas.find(p=>!T.vis.has(p.i)&&p.d<=T.d);const c=en(T.ac,T.d),f=en(T.ac,Math.min(T.t,T.d+T.t*.06));if(dist(c,f)>1){let g=((rumbo(c,f)-T.b+540)%360)-180;T.b+=g*Math.min(1,dt*1.2)}
+  map.jumpTo({center:c,bearing:T.b,zoom:18.7,pitch:68});if(p){T.vis.add(p.i);return abrir(p.i,false)}if(T.d>=T.t)return fin();requestAnimationFrame(paso)};requestAnimationFrame(paso)}
+function fin(){tour=null;cerrar();panel('inicio');encuadrar()}
+$('iniciar').onclick=iniciar;$('salir').onclick=fin;$('edad').oninput=()=>{clearInterval(cont);etapa()};
+$('pausa').onclick=()=>{if($('pausa').textContent==='Pausar'){tour.on=false;map.stop();$('pausa').textContent='Seguir'}else andar()};
+$('seguir').onclick=()=>{cerrar();map.setPadding({bottom:0});quieto?parada():andar()};
+$('cerrar').onclick=()=>{cerrar();map.setPadding({bottom:0});if(tour){panel('paseo');$('pausa').textContent='Seguir'}else{panel('inicio');encuadrar()}};
+$('capa').onclick=()=>{esriOn=!esriOn;map.setLayoutProperty('esri','visibility',esriOn?'visible':'none');map.setLayoutProperty('s2','visibility',esriOn?'none':'visible');$('capa').textContent=esriOn?'Ver Sentinel-2 (menos detalle)':'Ver Esri (más detalle)';fecha()};
+$('mover').onclick=()=>{const c=map.getCenter();ejemplo([c.lng,c.lat])};
+$('donde').onclick=()=>{if(!navigator.geolocation)return aviso('Este navegador no da la ubicación.');aviso('Buscando tu ubicación…');navigator.geolocation.getCurrentPosition(({coords:k})=>{const p=[k.longitude,k.latitude];if(!yo){const d=document.createElement('div');d.className='yo';yo=new maplibregl.Marker({element:d})}yo.setLngLat(p).addTo(map);const m=Math.min(...linea.map(q=>dist(q,p)));
+ if(m<1000){map.easeTo({center:p,zoom:18.5});aviso('Precisión del GPS: ±'+Math.round(k.accuracy)+' m')}else aviso('Estás a '+(m/1000).toLocaleString('es-CO',{maximumFractionDigits:0})+' km del sendero.')},()=>aviso('No se pudo leer tu ubicación. Revisa el permiso del navegador.'),{enableHighAccuracy:true,timeout:15000})};
+function leer(txt){const x=new DOMParser().parseFromString(txt,'text/xml');if(x.querySelector('parsererror'))throw 0;const g=t=>[...x.getElementsByTagNameNS('*',t)],ok=p=>p.length>1&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90&&p.every(Number.isFinite);
+ const at=n=>[+n.getAttribute('lon'),+n.getAttribute('lat')],cs=s=>s.trim().split(/\s+/).map(v=>v.split(',').slice(0,2).map(Number)).filter(ok);
+ let l=(g('trkpt').length?g('trkpt'):g('rtept')).map(at).filter(ok),pts=g('wpt').map(n=>({nombre:n.getElementsByTagNameNS('*','name')[0]?.textContent||'Punto',p:at(n)})).filter(e=>ok(e.p));
+ if(!l.length){g('LineString').forEach(n=>l.push(...cs(n.textContent.replace(/[^\d.,\s-]/g,' '))));if(!l.length)l=g('coord').map(n=>n.textContent.trim().split(/\s+/).slice(0,2).map(Number)).filter(ok);
+  g('Placemark').forEach(n=>{const q=n.getElementsByTagNameNS('*','Point')[0];if(q){const p=cs(q.getElementsByTagNameNS('*','coordinates')[0]?.textContent||'')[0];if(p)pts.push({nombre:n.getElementsByTagNameNS('*','name')[0]?.textContent||'Punto',p})}})}
+ if(l.length<2)throw 0;return{l,pts}}
+$('track').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{const{l,pts}=leer(await f.text());linea=l;centro=l[l.length>>1];const n=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');ests=pts.map(e=>({...e,esp:ESP.find(s=>n(e.nombre).includes(n(s.nombre)))}));pintar();encuadrar();fecha();const km=acum().at(-1)/1000;$('demo').textContent='Track cargado: '+km.toLocaleString('es-CO',{maximumFractionDigits:2})+' km · '+pts.length+' puntos'}catch{aviso('No encontré un recorrido en ese archivo. Debe ser GPX o KML, no KMZ.')}};
+map.on('load',()=>{ejemplo(CENTRO);const q=+new URLSearchParams(location.search).get('est')||+(location.hash.match(/est=(\d+)/)||[])[1];if(q&&ests[q-1])abrir(q-1)});
+</script></body></html>
