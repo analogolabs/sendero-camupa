@@ -30,6 +30,7 @@
 
 ## Siguiente
 - [ ] Sincronía opcional audio–etapas («Seguir la narración»).
+- [x] Ficha en teléfono a pantalla completa: sin cabecera ni barra inferior mientras crece, árbol continuo con el dedo (en reposo, etapa exacta), texto en la franja de tierra y foto de borde a borde. Falta probar en un Android real y resolver el teléfono horizontal.
 - [ ] Plano real del predio (SVG) y coordenadas de estaciones.
 - [ ] Piloto del mapa satelital en `/piloto/` (página aparte, sin enlace desde el catálogo; MapLibre alojado en `src/piloto/maplibre/`; imagen de Esri, necesita señal). Falta: track GPX/KML real, confirmar el centro (hoy aproximado) y decidir si pasa a la portada.
 - [ ] Filtros por porte/recorrido (activos con más de 12 especies) y versión impresa de la ficha.

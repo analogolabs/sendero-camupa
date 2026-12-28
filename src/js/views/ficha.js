@@ -1,5 +1,5 @@
 import { S } from '../i18n.js';
-import { url, store, clamp, mmss, reduceMotion } from '../config.js';
+import { url, store, clamp, smooth, mmss, reduceMotion } from '../config.js';
 import { ARROW, BACK, PLAY, num, figura, foto, fotoImg, credito, esc } from '../ui.js';
 import { Escena, fmt, pintarFiguras } from '../escena.js';
 import * as Saberes from './saberes.js';
@@ -21,6 +21,7 @@ export function ficha(id, est) {
 
   const html = `<article class="ficha" data-id="${e.id}">
   <section class="story" id="story" style="--n:${beats.length}" aria-label="${esc(T.canvasAlt(e.nombre))}">
+    ${beats.map((_, j) => `<i class="tope" style="--j:${j}" aria-hidden="true"></i>`).join('')}
     <div class="pin en-intro" data-b="0">
       <div class="cab">
         <div class="cab-intro">
@@ -123,6 +124,7 @@ function bind(root, e, beats) {
   }
 
   const slides = [...story.querySelectorAll('.slide')], detalles = $$('.detalle'), railBtns = $$('#rail button');
+  const split = () => matchMedia('(min-width:900px)').matches;
   const N = beats.length, caja = $('.escena-caja'), mk = $('#marcas'), nota = $('#nota');
 
   /* marcas tocables: un botón real por detalle (objetivo 48 px) sobre el punto que la escena calcula; nota corta anclada */
@@ -214,23 +216,28 @@ function bind(root, e, beats) {
     detalles.forEach(el => el.hidden = !(conFoto && +el.dataset.i === k));
     enFoto = !!conFoto; enIntro = !!intro;
     railBtns.forEach((x, j) => j === k ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current'));
-    escena.set(k); escena.pintar();
+    if (split()) { escena.fijar(); escena.set(k); escena.pintar(); }
     requestAnimationFrame(fit);
   };
-  const barH = document.querySelector('.top').offsetHeight;
+  // en teléfono la escena empieza bajo la cabecera y se queda con toda la pantalla mientras crece
+  const barH = () => split() ? document.querySelector('.top').offsetHeight : 0;
   const metrics = () => { const r = story.getBoundingClientRect(); return { top: scrollY + r.top, tot: Math.max(1, r.height - pin.offsetHeight), r }; };
   let pending = false;
-  const upd = () => { pending = false; const { r, tot } = metrics(); mostrar(Math.round(clamp((barH - r.top) / tot) * (N - 1))); };
+  const upd = () => { pending = false; const { r, tot } = metrics();
+    const inmersa = r.bottom > innerHeight * .75; const f = clamp((barH() - r.top) / tot) * (N - 1); mostrar(Math.round(f));
+    if (split()) { if (escena.fl) { escena.fijar(); escena.set(beats[actual].ch); escena.pintar(); } }
+    else { const i = Math.min(N - 2, Math.floor(f)), ka = beats[i].ch, kb = beats[i + 1].ch; escena.fluir(ka, kb, ka === kb ? 0 : smooth(f - i)); }
+    document.body.classList.toggle('en-escena', inmersa && !enIntro && !split()); };
+  cleanups.push(() => document.body.classList.remove('en-escena'));
   const on = () => { if (!pending) { pending = true; requestAnimationFrame(upd); } };
   addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
   cleanups.push(() => { removeEventListener('scroll', on); removeEventListener('resize', on); });
 
   /* el riel de edad es indicador y control */
-  const goBeat = b => { const { top, tot } = metrics(); scrollTo({ top: top - barH + (b / (N - 1)) * tot + 1, behavior: 'smooth' }); };
+  const goBeat = b => { const { top, tot } = metrics(); scrollTo({ top: top - barH() + (b / (N - 1)) * tot + 1, behavior: 'smooth' }); };
   const bIdx = k => beats.findIndex(b => b.ch === k && !b.foto && !b.intro);
   railBtns.forEach(btn => btn.onclick = () => { const k = +btn.dataset.k; goBeat(k === 0 ? 0 : bIdx(k)); });
   $('.js-crecer').onclick = () => goBeat(1);
-  const split = () => matchMedia('(min-width:900px)').matches;
   const key = ev => {
     if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(ev.key) || ev.target.closest('input,textarea,select,[contenteditable]')) return;
     if (ev.target.closest('#rail') || (split() && ['ArrowRight', 'ArrowLeft'].includes(ev.key))) {

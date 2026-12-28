@@ -1,10 +1,11 @@
 /* Escena de crecimiento: una ilustración por etapa (src/ilus/), regla en metros y persona de 1,70 m.
-   Todo se dibuja en el DOM. La escena solo cambia por etapas completas, así edad, altura, dibujo y texto no se desfasan. */
+   Todo se dibuja en el DOM. En reposo la escena muestra siempre una etapa completa, así edad, altura, dibujo y texto no se desfasan. */
 import { S } from './i18n.js';
 import { url, LOC, clamp, reduceMotion } from './config.js';
 
 const PERSONA = 1.7, PASOS = [.1, .2, .5, 1, 2, 5, 10, 20, 50];
 const ESCALONES = [.3, .52, .68, .84, 1];   // cuánto del alto máximo ocupa cada etapa: crece a la vista mientras la regla se aleja
+const RAICES = 40;   // en teléfono, lo que la escena se mete en la franja de tierra (igual que en main.css)
 const arte = new Map();
 export const fmt = v => v.toLocaleString(LOC[S.lang], { maximumFractionDigits: 1 });
 const datos = id => S.ILUS?.especies?.[id];
@@ -68,7 +69,49 @@ export class Escena {
     }
     return H;
   }
+  /* Teléfono: la escena sigue al dedo. Entre dos etapas, árbol, regla y persona comparten la misma escala en todo momento;
+     en reposo siempre queda una etapa exacta, la que dicen el encabezado y el texto. */
+  fluir(ka, kb, t) { this.fl = [ka, kb, t]; this.k = t < .5 ? ka : kb; this.el.classList.add('fluida'); this.pintarFl(); }
+  fijar() {
+    if (!this.fl) return; this.fl = this.G = this.prevH = null; this.el.classList.remove('fluida');
+    this.capas.forEach(c => { c.style.transform = c.style.opacity = c.style.visibility = ''; }); this.lupa.style.opacity = '';
+  }
+  geo(W, Hh) {
+    if (this.G?.W === W && this.G.Hh === Hh) return this.G;
+    const A = datos(this.e.id).etapas, E = this.e.etapas, L = lienzo(), suelo = Hh - RAICES, x0 = 50, x1 = W - 8, ancho = x1 - x0 - 6, Hs = this.altos(suelo - 8, ancho);
+    const g = A.map((a, k) => {
+      const H = Hs[k], s = H / (E[k].altura * a.ppm), izq = (L.eje - a.caja[0]) * s, der = (a.caja[2] - L.eje) * s, wp = Math.max(PERSONA * H / E[k].altura * 40 / 170, 3);
+      const lupa = k === 0 && H < 96 && suelo > 98;
+      const eje = lupa ? x0 + 16 + wp + izq + 4 : clamp(x0 + ancho / 2 + 8, x0 + izq + 2, Math.max(x0 + izq + 2, x1 - der - 2));
+      Object.assign(this.capas[k].style, { width: L.ancho * s + 'px', height: L.alto * s + 'px', left: eje - L.eje * s + 'px', top: suelo - L.suelo * s + 'px', transformOrigin: `${L.eje * s}px ${L.suelo * s}px` });
+      return { H, s, izq, der, eje, lupa };
+    });
+    return this.G = { W, Hh, suelo, x1, g };
+  }
+  pintarFl() {
+    const el = this.el, W = el.clientWidth, Hh = el.clientHeight, A = datos(this.e.id)?.etapas;
+    if (!A || W < 40 || Hh < 60) return;
+    this.listo = true;
+    const [ka, kb, t] = this.fl, E = this.e.etapas, { suelo, x1, g } = this.geo(W, Hh), a = g[ka], b = g[kb], mz = (p, q) => p + (q - p) * t;
+    const H = mz(a.H, b.H), alt = E[ka].altura * (E[kb].altura / E[ka].altura) ** t, ppm = H / alt, eje = mz(a.eje, b.eje), quieta = t < .03 || t > .97;
+    this.capas.forEach((c, j) => {
+      const viva = j === ka || j === kb, o = !viva ? 0 : ka === kb ? 1 : j === ka ? clamp((.75 - t) / .3) : clamp((t - .25) / .3);
+      c.style.visibility = o > 0 ? 'visible' : 'hidden'; c.style.opacity = o; c.classList.toggle('activa', j === this.k);
+      if (viva) c.style.transform = `translate(${(eje - g[j].eje).toFixed(1)}px,0) scale(${(H / g[j].H).toFixed(4)})`;
+    });
+    const antes = t > .15 && kb > ka ? ka : ka - 1;
+    const rotulo = this.dibujarRegla(W, suelo, ppm, antes >= 0 ? E[antes].altura : 0);
+    const hp = PERSONA * ppm, wp = Math.max(hp * 40 / 170, 3), px = Math.max(56, eje - mz(a.izq, b.izq) - wp - 10);
+    Object.assign(this.persona.style, { height: hp + 'px', width: wp + 'px', transform: `translate(${px}px,${suelo - hp}px)` });
+    this.persona.lastElementChild.textContent = `${fmt(PERSONA)} m`; this.persona.classList.toggle('chica', hp < 34);
+    const L = lienzo(), conLupa = g[ka].lupa && t < .4;
+    this.lupa.hidden = !conLupa; this.lupa.style.opacity = clamp(1 - t * 2.5);
+    let mapear = (x, y) => { const q = g[this.k]; return [q.eje + (x - L.eje) * q.s, suelo + (y - L.suelo) * q.s]; };
+    if (conLupa) mapear = this.dibujarLupa(ka, Math.round(Math.max(72, Math.min(360, suelo - 22, x1 - (a.eje + a.der) - 6))), x1, suelo);
+    this.opts.onMarks?.(this.k, quieta ? (A[this.k].marcas || []).map(([x, y], j) => { const [mx, my] = mapear(x, y); return { j, x: mx, y: my }; }) : [], { W, H: Hh, rotulo });
+  }
   pintar(animar) {
+    if (this.fl) return this.pintarFl();
     const el = this.el, W = el.clientWidth, Hh = el.clientHeight, A = datos(this.e.id)?.etapas;
     if (!A || W < 40 || Hh < 60) return;
     this.listo = true;
@@ -95,21 +138,7 @@ export class Escena {
     });
     this.prevH = H;
 
-    // regla en metros
-    const paso = PASOS.find(p => p * ppm >= Math.max(36, suelo * .11)) || 100, techo = (suelo - 18) / ppm;   // deja sitio al rótulo más alto
-    let r = `<path class="eje" d="M44.5 ${suelo}V4"/>`;
-    for (let m = paso; m <= techo + 1e-6; m = +(m + paso).toFixed(2)) { const y = Math.round(suelo - m * ppm) + .5; r += `<path d="M38 ${y}H44.5"/><text x="4" y="${y - 4}">${fmt(m)} m</text>`; }
-    let rotulo = null;
-    if (k > 0) {   // marca de la etapa anterior, a la misma escala: es lo que ha crecido
-      const y = Math.round(suelo - E[k - 1].altura * ppm) + .5;
-      if (suelo - y >= 14) {
-        const t = S.T.antes(fmt(E[k - 1].altura)), w = t.length * 8 + 4;
-        r += `<path class="antes" d="M44 ${y}H${W - 6}"/><text class="antes" x="${W - 8}" y="${y - 5}" text-anchor="end">${t}</text>`;
-        rotulo = { x: W - 8 - w, y: y - 19, w, h: 18 };
-      }
-    }
-    r += `<path class="suelo" d="M0 ${suelo + .5}H${W}"/>`;
-    this.regla.setAttribute('viewBox', `0 0 ${W} ${Hh}`); this.regla.innerHTML = r;
+    const rotulo = this.dibujarRegla(W, suelo, ppm, k > 0 ? E[k - 1].altura : 0);
 
     // persona a la izquierda del árbol
     const px = Math.max(x0 + 6, eje - izq - wp - 10);
@@ -121,17 +150,33 @@ export class Escena {
     const D = lupa ? Math.round(Math.max(72, Math.min(360, suelo - 22, x1 - (eje + der) - 6))) : 0;
     this.lupa.hidden = !lupa;
     let mapear = (x, y) => [eje + (x - L.eje) * s, suelo + (y - L.suelo) * s];
-    if (lupa) {
-      const [bx0, by0, bx1, by1] = a.caja, lado = Math.max(bx1 - bx0, by1 - by0) * 1.12;
-      const vx = (bx0 + bx1) / 2 - lado / 2, vy = (by0 + by1) / 2 - lado / 2, lx = x1 - D, ly = Math.max(2, Math.round((suelo - 18 - D) / 2));
-      Object.assign(this.lupa.style, { width: D + 'px', height: D + 'px', transform: `translate(${lx}px,${ly}px)` });
-      const sl = this.lupa.querySelector('.lupa-suelo'), gy = (L.suelo - vy) / lado * D;
-      sl.setAttribute('viewBox', `0 0 ${D} ${D}`); sl.innerHTML = `<path d="M0 ${gy}H${D}"/>`;
-      const cont = this.lupa.querySelector('.ilus'), vista = `${vx} ${vy} ${lado} ${lado}`;
-      if (cont.dataset.v !== vista) { cont.dataset.v = vista; poner(cont, this.e.id, k, vista); }
-      mapear = (x, y) => [lx + (x - vx) / lado * D, ly + (y - vy) / lado * D];
-    }
+    if (lupa) mapear = this.dibujarLupa(k, D, x1, suelo);
     this.opts.onMarks?.(k, (a.marcas || []).map(([x, y], j) => { const [px2, py] = mapear(x, y); return { j, x: px2, y: py }; }), { W, H: Hh, rotulo });
+  }
+  /* regla en metros y marca de la etapa anterior, a la misma escala: es lo que ha crecido */
+  dibujarRegla(W, suelo, ppm, previa) {
+    const paso = PASOS.find(p => p * ppm >= Math.max(36, suelo * .11)) || 100, techo = (suelo - 18) / ppm;   // deja sitio al rótulo más alto
+    let r = `<path class="eje" d="M44.5 ${suelo}V4"/>`, rotulo = null;
+    for (let m = paso; m <= techo + 1e-6; m = +(m + paso).toFixed(2)) { const y = Math.round(suelo - m * ppm) + .5; r += `<path d="M38 ${y}H44.5"/><text x="4" y="${y - 4}">${fmt(m)} m</text>`; }
+    const y = Math.round(suelo - previa * ppm) + .5;
+    if (previa && suelo - y >= 14) {
+      const t = S.T.antes(fmt(previa)), w = t.length * 8 + 4;
+      r += `<path class="antes" d="M44 ${y}H${W - 6}"/><text class="antes" x="${W - 8}" y="${y - 5}" text-anchor="end">${t}</text>`;
+      rotulo = { x: W - 8 - w, y: y - 19, w, h: 18 };
+    }
+    r += `<path class="suelo" d="M0 ${suelo + .5}H${W}"/>`;
+    this.regla.setAttribute('viewBox', `0 0 ${W} ${this.el.clientHeight}`); this.regla.innerHTML = r;
+    return rotulo;
+  }
+  dibujarLupa(k, D, x1, suelo) {
+    const a = datos(this.e.id).etapas[k], L = lienzo(), [bx0, by0, bx1, by1] = a.caja, lado = Math.max(bx1 - bx0, by1 - by0) * 1.12;
+    const vx = (bx0 + bx1) / 2 - lado / 2, vy = (by0 + by1) / 2 - lado / 2, lx = x1 - D, ly = Math.max(2, Math.round((suelo - 18 - D) / 2));
+    Object.assign(this.lupa.style, { width: D + 'px', height: D + 'px', transform: `translate(${lx}px,${ly}px)` });
+    const sl = this.lupa.querySelector('.lupa-suelo'), gy = (L.suelo - vy) / lado * D;
+    sl.setAttribute('viewBox', `0 0 ${D} ${D}`); sl.innerHTML = `<path d="M0 ${gy}H${D}"/>`;
+    const cont = this.lupa.querySelector('.ilus'), vista = `${vx} ${vy} ${lado} ${lado}`;
+    if (cont.dataset.v !== vista) { cont.dataset.v = vista; poner(cont, this.e.id, k, vista); }
+    return (x, y) => [lx + (x - vx) / lado * D, ly + (y - vy) / lado * D];
   }
   destroy() { this.ro.disconnect(); }
 }

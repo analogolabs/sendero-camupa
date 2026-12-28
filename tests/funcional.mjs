@@ -116,7 +116,7 @@ for (const [w, h] of [[360, 640], [390, 844], [1180, 820], [1366, 800]]) for (co
     const n = await pg.evaluate(() => +document.querySelector('#story').style.getPropertyValue('--n'));
     const trad = lang === 'es' ? null : await (await fetch(`http://localhost:4173/data/${lang}.json`)).json();
     for (let i = 0; i < n; i++) {
-      await pg.evaluate(([i, n]) => { const s = document.querySelector('#story'), pin = s.querySelector('.pin'); scrollTo(0, scrollY + s.getBoundingClientRect().top - document.querySelector('.top').offsetHeight + (s.offsetHeight - pin.offsetHeight) * i / (n - 1) + (i ? 1 : -1)); }, [i, n]);
+      await pg.evaluate(([i, n]) => { const s = document.querySelector('#story'), pin = s.querySelector('.pin'); scrollTo(0, scrollY + s.getBoundingClientRect().top - (innerWidth < 900 ? 0 : document.querySelector('.top').offsetHeight) + (s.offsetHeight - pin.offsetHeight) * i / (n - 1) + (i ? 1 : -1)); }, [i, n]);
       await pg.waitForTimeout(i ? 120 : 250);
       const r = await pg.evaluate(() => {
         const pin = document.querySelector('.pin'), s = pin.querySelector('.slide.on'), foto = pin.classList.contains('en-foto'), intro = pin.classList.contains('en-intro');
@@ -126,7 +126,8 @@ for (const [w, h] of [[360, 640], [390, 844], [1180, 820], [1366, 800]]) for (co
         for (const el of pin.querySelectorAll('.cab, .rail, .copy, .detalle:not([hidden]) figcaption')) { const x = el.getBoundingClientRect(); if (x.height && getComputedStyle(el).visibility !== 'hidden' && (x.bottom > pr.bottom + 1 || x.right > innerWidth + 1)) cortes.push(el.className + ' fuera del panel'); }
         const esc = pin.querySelector('.escena').clientHeight;
         const nav = document.querySelector('.nav').getBoundingClientRect();
-        if (innerWidth < 900 && pr.bottom > nav.top + 1) cortes.push('la barra inferior tapa la escena');
+        const util = Math.max(...[...pin.querySelectorAll('.rail,.copy')].map(x => x.getBoundingClientRect()).filter(x => x.height).map(x => x.bottom));   // el fondo de la escena sí pasa por debajo
+        if (innerWidth < 900 && getComputedStyle(document.querySelector('.nav')).visibility !== 'hidden' && util > nav.top + 1) cortes.push('la barra inferior tapa la escena');
         return { b: +pin.dataset.b, k: s ? +s.dataset.i : null, intro, foto, lectura: document.getElementById('ro-a').textContent, alto: document.getElementById('ro-h').textContent, esc, cortes, dx: document.documentElement.scrollWidth - innerWidth };
       });
       if (r.b !== i) malos.push(`${sp} paso ${i}: muestra el ${r.b}`);
@@ -153,12 +154,18 @@ for (const [w, h] of [[360, 640], [390, 844], [1180, 820], [1366, 800]]) for (co
   ok(!chicos.size, `${w}×${h} ${lang}: objetivos ≥ 48 px${chicos.size ? ' → ' + [...chicos].slice(0, 8).join(' | ') : ''}`);
   await c.close();
 }
+/* ---------- teléfono: escena a pantalla completa y crecimiento continuo ---------- */
+const c5 = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }); const r5 = await c5.newPage();
+await r5.goto('http://localhost:4173/e/ceiba/'); await r5.waitForTimeout(900); await r5.click('#rail button[data-k="2"]'); await r5.waitForTimeout(1600);
+const inm = await r5.evaluate(() => ({ alto: document.querySelector('.pin').offsetHeight === innerHeight, top: document.querySelector('.top').getBoundingClientRect().bottom <= 0, marcas: document.querySelectorAll('.marca:not([hidden])').length, escala: getComputedStyle(document.querySelector('.capa.activa')).transform }));
+ok(inm.alto && inm.top && inm.marcas === 2 && /matrix\(1, 0, 0, 1, 0, 0\)/.test(inm.escala), 'teléfono: la escena llena la pantalla y en reposo queda en la etapa exacta ' + JSON.stringify(inm));
+await c5.close();
 /* ---------- teléfono bajo con el audio sonando: la escena sigue siendo útil ---------- */
 const c4 = await b.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true }); await c4.addInitScript(() => { localStorage.setItem('sc-franja', '1'); localStorage.setItem('sc-lang', 'de'); });
 const r4 = await c4.newPage(); await r4.goto('http://localhost:4173/e/saman/'); await r4.waitForTimeout(900); await r4.click('.slide.intro .js-play'); await r4.waitForTimeout(500);
 const bajas = [];
 for (const k of [1, 2, 3, 4]) { await r4.click(`#rail button[data-k="${k}"]`).catch(async () => { await r4.evaluate(() => scrollBy(0, 400)); await r4.click(`#rail button[data-k="${k}"]`); }); await r4.waitForTimeout(1600);
-  bajas.push(await r4.evaluate(() => { const s = document.querySelector('.slide.on'), pin = document.querySelector('.pin').getBoundingClientRect(), pl = document.getElementById('player').getBoundingClientRect(); return [document.querySelector('.escena').clientHeight, s.scrollHeight - s.clientHeight, pin.bottom - pl.top]; })); }
+  bajas.push(await r4.evaluate(() => { const s = document.querySelector('.slide.on'), pin = document.querySelector('.rail').getBoundingClientRect(), pl = document.getElementById('player').getBoundingClientRect(); return [document.querySelector('.escena').clientHeight, s.scrollHeight - s.clientHeight, pin.bottom - pl.top]; })); }
 ok(bajas.every(([e, corte, tapa]) => e >= 140 && corte <= 2 && tapa <= 1), '360×640 con reproductor: escena ≥ 140 px, texto entero y nada tapado ' + JSON.stringify(bajas));
 /* ---------- créditos de fotos ---------- */
 const c3 = await b.newContext({ viewport: { width: 390, height: 844 } }); const r3 = await c3.newPage(); await r3.goto('http://localhost:4173/e/ceiba/'); await r3.waitForTimeout(900);

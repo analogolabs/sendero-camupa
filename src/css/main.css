@@ -310,6 +310,63 @@ body{--pinh:calc(100svh - var(--bar) - var(--nav) - var(--safe-b) - var(--player
   .esc-regla text{font-size:.875rem}
 }
 
+@keyframes aparece{from{opacity:0}}
+@keyframes acerca{from{scale:1.12}}
+/* teléfono y tablet vertical: la escena ocupa toda la pantalla. Arriba el aire; abajo la tierra, donde entran las raíces y vive
+   el texto. Un gesto, una etapa: los topes van a la misma distancia que los pasos. */
+.tope{display:none}
+@media (max-width:899px) and (prefers-reduced-motion:no-preference){
+  :root{--aire:#DDEBEC;--tierra-c:#E8DBC3}
+  :root[data-tema=oscuro]{--aire:#14242A;--tierra-c:#2C2118}
+  :root[data-sol=on]{--aire:var(--papel);--tierra-c:var(--papel-2)}
+  html:has(.story){scroll-snap-type:y proximity;scroll-padding-top:0px}
+  .ficha-cuerpo [id]{scroll-margin-top:calc(var(--bar) + 12px)}
+  .tope{display:block;position:absolute;left:0;width:1px;height:1px;top:calc(var(--j) * 62svh + min(var(--j),1) * 1px);scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
+  .story{margin-top:calc(-1 * var(--bar));height:calc(100svh + (var(--n) - 1) * 62svh);background:var(--tierra-c)}
+  .pin,.pin.en-foto{--riel:52px;--pie:calc(var(--safe-b) + var(--player));--texto:clamp(186px,25svh,240px);--tierra:calc(32px + var(--texto) + var(--riel) + var(--pie));
+    top:0;height:100dvh;padding:env(safe-area-inset-top,0px) 0 var(--pie);background:linear-gradient(var(--aire),var(--papel) 62%);
+    grid-template-rows:auto minmax(0,1fr) var(--texto) var(--riel);grid-template-areas:"cab" "." "txt" "riel"}
+  .pin.en-intro{--pie:calc(var(--nav) + var(--safe-b) + var(--player));--texto:112px;height:100svh;padding-top:var(--bar)}
+  .cab,.copy,.rail{position:relative;z-index:3}
+  .escena-caja{position:absolute;inset:0;grid-area:auto;z-index:0}
+  .escena-caja::before{content:"";position:absolute;inset:auto 0 0;height:var(--tierra);background:var(--tierra-c)}
+  .pin .escena,.pin .marcas{inset:calc(env(safe-area-inset-top,0px) + 72px) 0 calc(var(--tierra) - 40px)}
+  .pin.en-intro .escena{top:calc(var(--bar) + 150px)}
+  .escena.es-raster{background:none}
+  .fluida .capa{will-change:transform,opacity}
+  .fluida .esc-persona{transition:none}
+  .esc-regla text{stroke:none}
+  .esc-persona span,.boceto,.lupa figcaption{background:none}
+  .boceto{right:auto;left:4px;bottom:20px}
+  .rail{border:0;padding-inline:8px}
+  .rail::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--linea)}
+  .rail button[aria-current=step]{background:none}
+  .rail button i{top:0}
+  .copy,.pin.en-intro .copy{padding-block:4px 0}
+  .pin.leyendo .copy{align-self:end;max-height:100%;overflow:auto;background:var(--tierra-c);border:0;padding-block:16px 8px}
+  .pin.leyendo .slide{height:auto}
+  .top{transition:translate var(--d-pagina) var(--e-suave)}
+  body.en-escena{--nav:0px}
+  body.en-escena .top:not(:focus-within){translate:0 -100%}
+  body.en-escena .nav{visibility:hidden}
+  .cab-etapa .lectura{display:flex;align-items:baseline;flex-wrap:wrap}
+  .cab-etapa .btn{width:52px;padding:0;border-radius:50%;flex:none}
+  .cab-etapa .btn .js-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* foto de borde a borde; el pie va en la tierra */
+  .detalle{padding:0;gap:0;background:var(--tierra-c);animation:aparece var(--d-escena) var(--e-suave)}
+  .detalle img{animation:acerca 1.6s var(--e-suave)}
+  .detalle::before{content:"";position:absolute;inset:0 0 auto;height:150px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.5) 55%,transparent)}
+  .detalle img{flex:1 1 0;aspect-ratio:auto;border-radius:0}
+  .detalle{overflow:hidden}
+  .detalle figcaption{position:relative;background:var(--tierra-c)}
+  .detalle::before{z-index:1}
+  .detalle figcaption{flex:none;height:calc(var(--tierra) - 32px);padding:14px var(--margen) 0;overflow:auto}
+  .pin.en-foto .cab{color:#fff}
+  .pin.en-foto .cab-especie .num{background:#fff;color:#17130E;border-color:#fff}
+  .pin.en-foto .cab .btn{color:#fff;border-color:#fff;background:transparent}
+}
+@media (max-width:899px) and (prefers-reduced-motion:no-preference) and (prefers-color-scheme:dark){:root:not([data-tema=claro]):not([data-sol=on]){--aire:#14242A;--tierra-c:#2C2118}}
+
 /* movimiento reducido: etapas apiladas, cada una con su escena quieta */
 body.reduce .story{height:auto}
 body.reduce .pin{position:static;height:auto;overflow:visible;display:block}
