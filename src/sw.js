@@ -40,6 +40,7 @@ async function rango(req, res) {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.startsWith('__BASE__' + 'piloto/')) return;  // el piloto del mapa es una página aparte: va directo a la red
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
     // Navegación: siempre la misma cáscara (las rutas limpias las resuelve la app)

@@ -31,6 +31,7 @@
 ## Siguiente
 - [ ] Sincronía opcional audio–etapas («Seguir la narración»).
 - [ ] Plano real del predio (SVG) y coordenadas de estaciones.
+- [ ] Piloto del mapa satelital en `/piloto/` (página aparte, sin enlace desde el catálogo; MapLibre alojado en `src/piloto/maplibre/`; imagen de Esri, necesita señal). Falta: track GPX/KML real, confirmar el centro (hoy aproximado) y decidir si pasa a la portada.
 - [ ] Filtros por porte/recorrido (activos con más de 12 especies) y versión impresa de la ficha.
 - [x] Auditoría de accesibilidad automática: contraste WCAG de los tokens claro, oscuro, sol y sol+oscuro: todos cumplen (tinta ≥ 12,7:1; tierra ≥ 7,2:1; texto acento ≥ 5,1:1; foco ≥ 7:1). Nombres accesibles, `lang` por idioma, `h1`, `main` y orden de foco correctos en inicio, catálogo, mapa, Más y ficha. Objetivos de 48 px en riel, Escuchar, botones del pie, mini-reproductor y franja. Pendiente: lector de pantalla real (VoiceOver/TalkBack).
 - [x] Rendimiento medido (Chromium headless sin GPU, CPU 6×, 3G rápida, ficha en 360×640 y 390×844): JS 36 KB gzip sin minificar (presupuesto 60 KB: cumple; CSS 9 KB, datos 11 KB, fuentes 304 KB), ficha pide ≈530 KB sin comprimir en 23 peticiones, primer pintado ≈0,87 s, escena e interactivo ≈3,2–3,6 s. Desplazamiento: 9–16 ms por cuadro (60 fps) hasta el 60 % del recorrido; en el árbol adulto (último 35 %) llegaba a 66–580 ms por cuadro (cuello: raster del lienzo, no JS). Se añadió degradación automática (1× y mitad de hojas): mediana del tramo final 582→60 ms (samán 360) y 107→17 ms (ceiba 390).
