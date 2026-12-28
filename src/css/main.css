@@ -331,7 +331,7 @@ body{--pinh:calc(100svh - var(--bar) - var(--nav) - var(--safe-b) - var(--player
   .escena-caja{position:absolute;inset:0;grid-area:auto;z-index:0}
   .escena-caja::before{content:"";position:absolute;inset:auto 0 0;height:var(--tierra);background:var(--tierra-c)}
   .pin .escena,.pin .marcas{inset:calc(env(safe-area-inset-top,0px) + 72px) 0 calc(var(--tierra) - 40px)}
-  .pin.en-intro .escena{top:calc(var(--bar) + 132px)}
+  .pin.en-intro .escena{top:calc(var(--bar) + 150px)}
   .escena.es-raster{background:none}
   .fluida .capa{will-change:transform,opacity}
   .fluida .esc-persona{transition:none}
