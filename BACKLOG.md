@@ -15,6 +15,7 @@
 - [ ] Probar al sol en teléfonos reales y con lector de pantalla.
 
 ## Ahora
+- [ ] Probar caminando los pilotos de mapa (`/piloto/mapas/`, sin enlace ni indexación), elegir uno y confirmar con la comunidad que el recorrido puede estar a la vista. Estaciones provisionales y unión entre tramos sin grabar. Se generan desde `../proyecto/mapas/publicar.py`: no editarlos aquí.
 - [ ] Probar la ficha en teléfono real (Android gama baja, a pleno sol) y anotar fallos de legibilidad y gestos.
 - [x] Pantalla «Hoy» aireada: estación, nombre y científico; nombre en lengua propia en una fila; vista ampliada como protagonista; persona discreta; riel; un solo botón de escuchar y la pista de desplazamiento. Se quitó la silueta adulta «sin escala» (se apartaba de UX §3.1: otra escala junto a la regla confundía y quitaba sitio a la plántula); por confirmar con la persona.
 - [ ] Confirmar si la frase de la especie (hoy solo en pantallas anchas) debe volver al teléfono, y si el aviso «sin señal» puede ir bajo la portada.

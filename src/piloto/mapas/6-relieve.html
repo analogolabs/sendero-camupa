@@ -1,0 +1,115 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Maqueta con relieve · Sendero Camupa</title><link rel="stylesheet" href="comun.css"><link rel="icon" href="data:,">
+<style>body{overflow:hidden;background:#dfe6df}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#marcas{position:fixed;inset:0;pointer-events:none;overflow:hidden}#marcas>*{position:absolute;pointer-events:auto;transform:translate(-50%,-50%)}
+.opc{position:fixed;z-index:999;right:8px;top:90px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}.opc label{background:#faf8f3;border-radius:10px;padding:4px 10px;font-size:.8rem;display:flex;flex-direction:column}.opc input{width:110px;height:32px}@media(max-width:600px){.opc{gap:4px}.opc button{min-height:44px;padding:0 10px}.opc label{padding:2px 8px}.opc input{width:80px;height:24px}}</style></head><body>
+<canvas id="c" aria-label="Maqueta del terreno. Arrastra o usa los botones para girar."></canvas><div id="marcas"></div>
+<div class="opc"><button id="capa">Ver curvas</button><button id="gi" aria-label="Girar">↻</button><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><label>Exagerar altura <span id="xv">×3</span><input id="x" type="range" min="1" max="8" step="0.5" value="3"></label></div>
+<div class="barra"><a class="boton" href="index.html">Versiones</a><span class="etiqueta" id="info">Cargando el terreno…</span></div>
+<script src="datos.js"></script><script src="comun.js"></script><script>
+(async () => {
+const Z = 15, N = 2 ** Z, MARGEN = 110; // m alrededor del sendero
+const tx = lon => (lon + 180) / 360 * N, ty = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * N;
+const lons = TODOS.map(p => p[0]), lats = TODOS.map(p => p[1]), dl = MARGEN / 111282, dt = MARGEN / 110574;
+const O = Math.min(...lons) - dl, E = Math.max(...lons) + dl, S = Math.min(...lats) - dt, Nn = Math.max(...lats) + dt;
+const ancho = (E - O) * 111282, fondo = (Nn - S) * 110574, x0 = tx(O), x1 = tx(E), y0 = ty(Nn), y1 = ty(S);
+// Une las teselas de una zona en un lienzo recortado exactamente a la caja.
+async function mosaico(url, z, W, H) {
+  const k = 2 ** (z - Z), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = H;
+  const sx = W / ((x1 - x0) * k), sy = H / ((y1 - y0) * k), tareas = [];
+  for (let i = Math.floor(x0 * k); i <= Math.floor(x1 * k); i++) for (let j = Math.floor(y0 * k); j <= Math.floor(y1 * k); j++)
+    tareas.push(new Promise((ok, mal) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { g.drawImage(im, (i - x0 * k) * sx, (j - y0 * k) * sy, sx + .6, sy + .6); ok(); }; im.onerror = mal; im.src = url(z, i, j); }));
+  await Promise.all(tareas); return c;
+}
+const info = document.getElementById('info');
+// Elevaciones: el color de cada píxel codifica la altura (formato terrarium). Se lee en la tesela original, sin interpolar colores.
+const dem = new Map();
+await Promise.all((() => { const t = []; for (let i = Math.floor(x0); i <= Math.floor(x1); i++) for (let j = Math.floor(y0); j <= Math.floor(y1); j++)
+  t.push(new Promise((ok, mal) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); dem.set(i + ',' + j, g.getImageData(0, 0, 256, 256).data); ok(); }; im.onerror = mal; im.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${i}/${j}.png`; })); return t; })());
+const pix = (X, Y) => { const i = Math.floor(X / 256), j = Math.floor(Y / 256), d = dem.get(i + ',' + j) || dem.values().next().value, k = ((Y - j * 256) * 256 + (X - i * 256)) * 4; return d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768; };
+const cruda = (lon, lat) => { const X = tx(lon) * 256 - .5, Y = ty(lat) * 256 - .5, a = Math.floor(X), b = Math.floor(Y), u = X - a, v = Y - b;
+  return (pix(a, b) * (1 - u) + pix(a + 1, b) * u) * (1 - v) + (pix(a, b + 1) * (1 - u) + pix(a + 1, b + 1) * u) * v; };
+const NX = 150, NY = Math.round(NX * fondo / ancho);
+let H = []; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) H.push(cruda(O + (E - O) * i / NX, Nn - (Nn - S) * j / NY));
+// Suavizado ligero para quitar el escalonado del modelo de elevación.
+for (let n = 0; n < 3; n++) H = H.map((h, k) => { const i = k % (NX + 1), j = (k - i) / (NX + 1); let s = 0, c = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const p = i + a, q = j + b; if (p >= 0 && p <= NX && q >= 0 && q <= NY) { s += H[q * (NX + 1) + p]; c++; } } return s / c; });
+const min = Math.min(...H), max = Math.max(...H);
+const alt = (lon, lat) => { const i = Math.max(0, Math.min(NX - .001, (lon - O) / (E - O) * NX)), j = Math.max(0, Math.min(NY - .001, (Nn - lat) / (Nn - S) * NY)), a = i | 0, b = j | 0, u = i - a, v = j - b, h = (p, q) => H[q * (NX + 1) + p];
+  return (h(a, b) * (1 - u) + h(a + 1, b) * u) * (1 - v) + (h(a, b + 1) * (1 - u) + h(a + 1, b + 1) * u) * v; };
+
+const TW = 2048, TH = Math.round(TW * fondo / ancho);
+const sat = await mosaico((z, i, j) => `https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${j}/${i}`, 18, TW, TH).catch(() => null);
+function curvas() {
+  const c = document.createElement('canvas'); c.width = 640; c.height = Math.round(640 * TH / TW); const g = c.getContext('2d'), im = g.createImageData(c.width, c.height);
+  const h = (x, y) => alt(O + (E - O) * x / c.width, Nn - (Nn - S) * y / c.height), paleta = [[174, 196, 140], [206, 208, 150], [222, 196, 142], [196, 160, 116]];
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const v = h(x, y), t = (v - min) / (max - min || 1) * 2.999, a = paleta[t | 0], b = paleta[(t | 0) + 1], u = t % 1, linea = Math.floor(v / 2) !== Math.floor(h(x + 1, y) / 2) || Math.floor(v / 2) !== Math.floor(h(x, y + 1) / 2);
+    const k = (y * c.width + x) * 4; for (let n = 0; n < 3; n++) im.data[k + n] = (a[n] + (b[n] - a[n]) * u) * (linea ? .72 : 1); im.data[k + 3] = 255; }
+  g.putImageData(im, 0, 0); return c;
+}
+function textura(base) { // el sendero se pinta sobre la textura, así sigue el relieve
+  const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d'); g.drawImage(base, 0, 0, TW, TH); g.lineCap = g.lineJoin = 'round';
+  TRAMOS.forEach((t, i) => [[TW / 110, '#fff'], [TW / 200, COLOR[i]]].forEach(([w, col]) => { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); t.linea.forEach(([lon, lat], k) => g[k ? 'lineTo' : 'moveTo']((lon - O) / (E - O) * TW, (Nn - lat) / (Nn - S) * TH)); g.stroke(); }));
+  return c;
+}
+const c = document.getElementById('c'), gl = c.getContext('webgl', { antialias: true });
+if (!gl) throw new Error('webgl');
+const prog = gl.createProgram();
+for (const [tipo, src] of [[gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec2 t;attribute vec3 n;uniform mat4 M;uniform float ex;varying vec2 v;varying float l;void main(){v=t;vec3 m=normalize(vec3(n.x*ex,n.y,n.z*ex));l=t.x<0.?1.:.62+.45*max(dot(m,normalize(vec3(-.5,.75,-.4))),0.);gl_Position=M*vec4(p.x,p.y*ex,p.z,1.);}'],
+  [gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D s;varying vec2 v;varying float l;void main(){gl_FragColor=v.x<0.?vec4(.42,.32,.2,1.)*vec4(vec3(v.y),1.):vec4(texture2D(s,v).rgb*l,1.);}']]) {
+  const sh = gl.createShader(tipo); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh); }
+gl.linkProgram(prog); gl.useProgram(prog);
+// Malla: terreno y faldones laterales de la maqueta. y = metros sobre el punto más bajo.
+const V = [], PX = i => (i / NX - .5) * ancho, PZ = j => (j / NY - .5) * fondo, Y = (i, j) => H[j * (NX + 1) + i] - min;
+const vert = (i, j) => { const a = Math.max(0, i - 1), b = Math.min(NX, i + 1), d = Math.max(0, j - 1), e = Math.min(NY, j + 1); V.push(PX(i), Y(i, j), PZ(j), i / NX, j / NY, -(Y(b, j) - Y(a, j)) / ((b - a) * ancho / NX), 1, -(Y(i, e) - Y(i, d)) / ((e - d) * fondo / NY)); };
+for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) [[i, j], [i, j + 1], [i + 1, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].forEach(q => vert(...q));
+const BASE = -14, falda = (a, b, sombra) => [[a, 0], [a, 1], [b, 0], [b, 0], [a, 1], [b, 1]].forEach(([q, abajo]) => V.push(PX(q[0]), abajo ? BASE : Y(...q), PZ(q[1]), -1, sombra, 0, 1, 0));
+for (let i = 0; i < NX; i++) { falda([i, 0], [i + 1, 0], .8); falda([i + 1, NY], [i, NY], 1); }
+for (let j = 0; j < NY; j++) { falda([0, j + 1], [0, j], .9); falda([NX, j], [NX, j + 1], .7); }
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW);
+[['p', 3, 0], ['t', 2, 12], ['n', 3, 20]].forEach(([nombre, n, o]) => { const k = gl.getAttribLocation(prog, nombre); gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, n, gl.FLOAT, false, 32, o); });
+gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+const sube = base => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, textura(base));
+let conSat = !!sat, tC = null; sube(sat || (tC = curvas()));
+gl.enable(gl.DEPTH_TEST);
+
+let az = -.35, el = .72, zoom = 1, ex = 3, centro = [0, 0], yo = null, M;
+const marcas = document.getElementById('marcas');
+const pins = ESTACIONES.map(e => { const b = document.createElement('button'); b.className = 'est'; b.textContent = e.n; b.setAttribute('aria-label', 'Estación ' + e.n); b.onclick = () => abrirEstacion(e); marcas.append(b); return { b, p: e.p, alto: 9 }; });
+const punto = document.createElement('div'); punto.className = 'yo'; punto.hidden = true; marcas.append(punto);
+const local = ([lon, lat]) => [((lon - O) / (E - O) - .5) * ancho, ((Nn - lat) / (Nn - S) - .5) * fondo];
+function pintar() {
+  const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  if (c.width !== w * d || c.height !== h * d) { c.width = w * d; c.height = h * d; }
+  const asp = w / h, f = 1 / Math.tan(.35), dist = Math.hypot(ancho, fondo) * 1.35 * zoom * (asp < 1 ? (1 / asp) ** .6 : 1);
+  const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+  // Ejes de la cámara (derecha, arriba, hacia atrás) mirando al centro elegido.
+  const R = [ca, 0, -sa], U = [-sa * se, ce, -ca * se], B = [sa * ce, se, ca * ce], T = [centro[0], (max - min) * ex / 2, centro[1]];
+  const ojo = T.map((t, k) => t + B[k] * dist), punt = v => -(v[0] * ojo[0] + v[1] * ojo[1] + v[2] * ojo[2]), near = 5, far = 20000, A = (far + near) / (near - far), Bz = 2 * far * near / (near - far);
+  const filas = [[...R.map(v => v * f / asp), punt(R) * f / asp], [...U.map(v => v * f), punt(U) * f], [...B.map(v => v * A), punt(B) * A + Bz], [...B.map(v => -v), -punt(B)]];
+  M = []; for (let col = 0; col < 4; col++) for (let fila = 0; fila < 4; fila++) M.push(filas[fila][col]);
+  gl.viewport(0, 0, c.width, c.height); gl.clearColor(.875, .9, .875, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'M'), false, M); gl.uniform1f(gl.getUniformLocation(prog, 'ex'), ex); gl.drawArrays(gl.TRIANGLES, 0, V.length / 8);
+  const pone = (el, p, alto) => { const [x, z] = local(p), y = (alt(...p) - min) * ex + alto, q = filas.map(r => r[0] * x + r[1] * y + r[2] * z + r[3]); el.style.left = (q[0] / q[3] + 1) / 2 * w + 'px'; el.style.top = (1 - q[1] / q[3]) / 2 * h + 'px'; };
+  pins.forEach(o => pone(o.b, o.p, o.alto)); punto.hidden = !yo; if (yo) pone(punto, yo, 6);
+}
+const dedos = new Map();
+c.onpointerdown = e => { dedos.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); };
+c.onpointermove = e => { const a = dedos.get(e.pointerId); if (!a) return;
+  if (dedos.size === 2) { const b = [...dedos].find(([i]) => i !== e.pointerId)[1]; zoom *= Math.hypot(a[0] - b[0], a[1] - b[1]) / (Math.hypot(e.clientX - b[0], e.clientY - b[1]) || 1); }
+  else { az -= (e.clientX - a[0]) * .007; el = Math.max(.2, Math.min(1.5, el + (e.clientY - a[1]) * .005)); }
+  zoom = Math.max(.25, Math.min(2, zoom)); dedos.set(e.pointerId, [e.clientX, e.clientY]); pintar(); };
+c.onpointerup = c.onpointercancel = e => dedos.delete(e.pointerId);
+c.onwheel = e => { zoom = Math.max(.25, Math.min(2, zoom * (e.deltaY > 0 ? 1.1 : .9))); pintar(); };
+const $ = i => document.getElementById(i);
+$('gi').onclick = () => { az += .5; pintar(); };
+$('mas').onclick = () => { zoom = Math.max(.25, zoom * .75); pintar(); };
+$('menos').onclick = () => { zoom = Math.min(2, zoom / .75); centro = [0, 0]; pintar(); };
+$('x').oninput = e => { ex = +e.target.value; $('xv').textContent = '×' + String(ex).replace('.', ','); pintar(); };
+$('capa').onclick = () => { conSat = !conSat && !!sat; sube(conSat ? sat : (tC ??= curvas())); $('capa').textContent = conSat ? 'Ver curvas' : 'Ver satélite'; pintar(); };
+addEventListener('resize', pintar);
+window.vista = { estacion(e) { centro = local(e.p); zoom = Math.min(zoom, .55); pintar(); }, posicion(p, seguir) { yo = p; if (seguir) centro = local(p); pintar(); } };
+info.textContent = `Relieve de ${Math.round(min)} a ${Math.round(max)} m · estaciones provisionales`;
+if (!sat) { $('capa').hidden = true; aviso('No cargó el satélite; se muestran curvas de nivel.'); }
+pintar(); document.body.dataset.listo = '1';
+const s = document.createElement('script'); s.src = 'nav.js'; document.body.append(s);
+})().catch(() => { document.getElementById('info').textContent = 'No se pudo cargar el terreno. Revisa la conexión y recarga.'; });
+</script></body></html>

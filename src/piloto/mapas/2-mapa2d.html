@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Mapa 2D · Sendero Camupa</title><link rel="stylesheet" href="comun.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>#m{position:fixed;inset:0}</style></head><body><div id="m"></div>
+<div class="barra"><a class="boton" href="index.html">Versiones</a><span class="etiqueta">Estaciones provisionales · los tramos aún no están unidos</span></div>
+<script src="datos.js"></script><script src="comun.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ll=p=>[p[1],p[0]],m=L.map('m',{zoomControl:false,maxZoom:20});
+const sat=L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:18,attribution:'Imagen: Esri, Vantor, Earthstar Geographics'}).addTo(m);
+const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© colaboradores de OpenStreetMap'});
+const topo=L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:17,attribution:'© OpenStreetMap, SRTM · OpenTopoMap (CC-BY-SA)'});
+L.control.layers({'Satélite':sat,'Calles':calles,'Relieve':topo},null,{position:'topright',collapsed:innerWidth<600}).addTo(m);
+TRAMOS.forEach((t,i)=>{L.polyline(t.linea.map(ll),{color:'#fff',weight:9}).addTo(m);L.polyline(t.linea.map(ll),{color:COLOR[i],weight:5}).addTo(m).bindTooltip(nombreTramo(t),{sticky:true})});
+const ir=e=>m.setView(ll(e.p),Math.max(m.getZoom(),18));
+ESTACIONES.forEach(e=>L.marker(ll(e.p),{title:'Estación '+e.n,icon:L.divIcon({className:'',html:`<span class="est">${e.n}</span>`,iconSize:[34,34]})}).addTo(m).on('click keypress',()=>abrirEstacion(e)));
+m.fitBounds(TODOS.map(ll),{padding:innerWidth<600?[14,14]:[50,50]});let yo;
+window.vista={estacion:ir,posicion(p,seguir){yo??=L.circleMarker(ll(p),{radius:9,color:'#fff',fillColor:'#1c6fd0',fillOpacity:1}).addTo(m);yo.setLatLng(ll(p));if(seguir)m.setView(ll(p),Math.max(m.getZoom(),18),{animate:false})}};
+</script><script src="nav.js"></script></body></html>

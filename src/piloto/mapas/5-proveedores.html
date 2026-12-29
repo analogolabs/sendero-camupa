@@ -1,0 +1,25 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Proveedores · Sendero Camupa</title><link rel="stylesheet" href="comun.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>body{height:auto;padding:16px}header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}main{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}figure{margin:0;display:flex;flex-direction:column}figure.grande{grid-column:1/-1}figure.grande .m{height:80vh}.m{height:340px;border-radius:12px;background:#ddd}figcaption{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0}figcaption small{display:block;color:#5a4f41}input{min-height:48px;padding:0 10px;border:1px solid #17130e55;border-radius:10px;font:inherit;width:min(360px,100%)}</style></head><body>
+<header><a class="boton" href="index.html">Versiones</a><h1>Proveedores lado a lado</h1></header>
+<p>Mueve o acerca cualquiera y los demás lo siguen. Antes de publicar con uno, revisa sus condiciones de uso y precio.</p><main id="g"></main>
+<script src="datos.js"></script><script src="comun.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const P=[
+['Esri satélite','El que usa el piloto actual','https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',18,'Esri, Vantor, Earthstar Geographics'],
+['Sentinel-2 (EOX)','10 m por píxel; uso no comercial','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',14,'Sentinel-2 cloudless 2020 por EOX, datos Copernicus modificados'],
+['OpenStreetMap','Calles; se puede mejorar colaborando','https://tile.openstreetmap.org/{z}/{x}/{y}.png',19,'© colaboradores de OpenStreetMap'],
+['OpenTopoMap','Curvas de nivel','https://tile.opentopomap.org/{z}/{x}/{y}.png',17,'© OpenStreetMap, SRTM · OpenTopoMap (CC-BY-SA)'],
+['CARTO Voyager','Mapa claro; uso comercial con licencia','https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',20,'© OpenStreetMap © CARTO'],
+['Esri topográfico','Mapa de referencia','https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',18,'Esri']];
+const mapas=[],ll=p=>[p[1],p[0]];let sinc=false;
+function panel([nombre,nota,url,nativo,cred]){const f=document.createElement('figure');f.innerHTML=`<figcaption><div><strong>${nombre}</strong><small>${nota}</small></div><button>Ampliar</button></figcaption><div class="m"></div>`;document.getElementById('g').append(f);
+ const m=L.map(f.querySelector('.m'),{maxZoom:20,scrollWheelZoom:false});L.tileLayer(url,{maxZoom:20,maxNativeZoom:nativo,attribution:cred,tileSize:256}).addTo(m);
+ TRAMOS.forEach((t,i)=>{L.polyline(t.linea.map(ll),{color:'#fff',weight:8}).addTo(m);L.polyline(t.linea.map(ll),{color:COLOR[i],weight:4}).addTo(m)});
+ ESTACIONES.forEach(e=>L.circleMarker(ll(e.p),{radius:5,color:'#fff',weight:2,fillColor:'#17130e',fillOpacity:1}).addTo(m).bindTooltip('Estación '+e.n));
+ if(mapas.length)m.setView(mapas[0].getCenter(),mapas[0].getZoom());else m.fitBounds(TODOS.map(ll),{padding:[20,20]});
+ m.on('moveend',()=>{if(sinc)return;sinc=true;mapas.forEach(o=>o!==m&&o.setView(m.getCenter(),m.getZoom(),{animate:false}));sinc=false});mapas.push(m);
+ f.querySelector('button').onclick=ev=>{ev.target.textContent=f.classList.toggle('grande')?'Reducir':'Ampliar';m.invalidateSize();f.scrollIntoView({block:'nearest'})}}
+P.forEach(panel);
+mapas.forEach(m=>m.invalidateSize({animate:false}));mapas[0].fitBounds(TODOS.map(ll),{padding:[20,20],animate:false});
+</script></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Plano ilustrado · Sendero Camupa</title><link rel="stylesheet" href="comun.css">
+<style>svg{width:100%;height:100%;touch-action:none;display:block;background:#eef0e2}.halo{stroke:#fffdf6;stroke-width:14}.n{cursor:pointer}</style></head><body><svg id="s" role="group" aria-label="Plano del sendero"></svg>
+<div class="barra"><a class="boton" href="index.html">Versiones</a><span class="etiqueta">Estaciones provisionales · los tramos aún no están unidos</span></div>
+<script src="datos.js"></script><script src="comun.js"></script>
+<script>
+const x0=Math.min(...TODOS.map(p=>p[0])),y1=Math.max(...TODOS.map(p=>p[1])),P=p=>[(p[0]-x0)*111282,(y1-p[1])*110574],W=P([Math.max(...TODOS.map(p=>p[0])),0])[0],H=P([0,Math.min(...TODOS.map(p=>p[1]))])[1];
+const s=document.getElementById('s'),puntos=l=>l.map(p=>P(p).join(',')).join(' ');let r=innerWidth<600?13:7;
+// Árboles decorativos (posición fija, no representan árboles reales).
+let z=11;const azar=()=>(z=z*16807%2147483647)/2147483647;let h='';
+for(let i=0;i<520;i++){const x=azar()*(W+120)-60,y=azar()*(H+120)-60;if(TODOS.every(p=>{const q=P(p);return Math.hypot(q[0]-x,q[1]-y)>16}))h+=`<circle cx="${x}" cy="${y}" r="${3+azar()*6}" fill="${['#b9c99a','#a4ba86','#cbd6ae'][i%3]}" opacity=".7"/>`}
+TRAMOS.forEach((t,i)=>{h+=`<polyline class="halo" style="stroke-width:7" fill="none" stroke-linejoin="round" stroke-linecap="round" points="${puntos(t.linea)}"/><polyline fill="none" stroke="${COLOR[i]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${puntos(t.linea)}"/>`});
+ESTACIONES.forEach(e=>{const[x,y]=P(e.p);h+=`<g class="n" tabindex="0" role="button" aria-label="Estación ${e.n}" data-n="${e.n}" transform="translate(${x} ${y})"><circle r="${r}" fill="#17130e" stroke="#fff" stroke-width="1.5"/><text y="${r*.38}" fill="#fff" font-size="${r*1.1}" font-weight="700" text-anchor="middle">${e.n}</text></g>`});
+h+=`<circle id="yo" r="5" fill="#1c6fd0" stroke="#fff" stroke-width="2" style="display:none"/><g transform="translate(0 ${H+30})"><path d="M0 0H100" stroke="#17130e" stroke-width="2"/><text y="14" font-size="10">100 m · norte arriba</text></g>`;s.innerHTML=h;
+let v=[-30,-50,W+60,H+100];const ver=()=>s.setAttribute('viewBox',v.join(' '));ver();
+const zoom=(k,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2)=>{k=Math.max(60/v[2],Math.min(k,(W+400)/v[2]));v=[cx-(cx-v[0])*k,cy-(cy-v[1])*k,v[2]*k,v[3]*k];ver()};
+const aSvg=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]};
+s.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.12:.89,...aSvg(e))},{passive:false});
+const dedos=new Map;let ini,movio,estacion;
+s.onpointerdown=e=>{dedos.set(e.pointerId,[e.clientX,e.clientY]);s.setPointerCapture(e.pointerId);movio=0;estacion=e.target.closest('.n')};
+s.onpointermove=e=>{const a=dedos.get(e.pointerId);if(!a)return;const k=1/s.getScreenCTM().a;movio+=Math.abs(e.clientX-a[0])+Math.abs(e.clientY-a[1]);
+ if(dedos.size===2){const b=[...dedos].find(([i])=>i!==e.pointerId)[1];zoom(Math.hypot(a[0]-b[0],a[1]-b[1])/(Math.hypot(e.clientX-b[0],e.clientY-b[1])||1))}else{v[0]-=(e.clientX-a[0])*k;v[1]-=(e.clientY-a[1])*k;ver()}dedos.set(e.pointerId,[e.clientX,e.clientY])};
+const ir=e=>{const[x,y]=P(e.p);v=[x-v[2]/2,y-v[3]*.4,v[2],v[3]];ver()};
+s.onpointerup=s.onpointercancel=e=>{dedos.delete(e.pointerId);if(estacion&&movio<8)abrirEstacion(ESTACIONES[estacion.dataset.n-1])};
+s.onkeydown=e=>{const g=e.target.closest('.n');if(g&&(e.key==='Enter'||e.key===' '))abrirEstacion(ESTACIONES[g.dataset.n-1])};
+window.vista={estacion:ir,posicion(p,seguir){const[x,y]=P(p),yo=document.getElementById('yo');yo.setAttribute('cx',x);yo.setAttribute('cy',y);yo.style.display='';if(seguir){v=[x-v[2]/2,y-v[3]/2,v[2],v[3]];ver()}}};
+</script><script src="nav.js"></script></body></html>

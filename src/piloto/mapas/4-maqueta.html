@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Maqueta · Sendero Camupa</title><link rel="stylesheet" href="comun.css">
+<style>canvas{width:100%;height:100%;display:block;touch-action:none;background:#dfe6df}.giro{position:fixed;z-index:999;right:10px;top:90px;display:flex;gap:8px}</style></head><body><canvas id="c" aria-label="Maqueta del sendero. Usa los botones para girar y elegir estación."></canvas>
+<div class="giro"><button id="i" aria-label="Girar a la izquierda">↺</button><button id="d" aria-label="Girar a la derecha">↻</button><button id="s">Lista</button></div>
+<div class="barra"><a class="boton" href="index.html">Versiones</a><span class="etiqueta">Estaciones provisionales · los tramos aún no están unidos</span></div>
+<script src="datos.js"></script><script src="comun.js"></script>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+const cx=TODOS.reduce((a,p)=>a+p[0],0)/TODOS.length,cy=TODOS.reduce((a,p)=>a+p[1],0)/TODOS.length,M=p=>[(p[0]-cx)*111282,(p[1]-cy)*110574];
+const radio=Math.max(...TODOS.map(p=>Math.hypot(...M(p))))+35;
+let z=5;const azar=()=>(z=z*16807%2147483647)/2147483647;
+// Árboles decorativos: no representan árboles reales ni el relieve.
+const arboles=[];while(arboles.length<420){const a=azar()*6.283,d=Math.sqrt(azar())*radio,p=[Math.cos(a)*d,Math.sin(a)*d];if(TODOS.every(q=>{const k=M(q);return Math.hypot(k[0]-p[0],k[1]-p[1])>13}))arboles.push({p,h:7+azar()*11,tono:azar()})}
+let yo=null,ang=-.5,W,H,esc,zonas=[];const TI=.55;
+const P=(p,h=0)=>{const x=p[0]*Math.cos(ang)-p[1]*Math.sin(ang),y=p[0]*Math.sin(ang)+p[1]*Math.cos(ang);return[W/2+x*esc,H/2-(y*TI+h)*esc,y]};
+function pintar(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);esc=Math.min((W-24)/(2*radio),(H-120)/(2*radio*TI));
+ const disco=(dy,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(W/2,H/2+dy,radio*esc,radio*TI*esc,0,0,6.29);g.fill()};disco(18,'#6b5334');disco(0,'#c3d19f');
+ g.lineCap=g.lineJoin='round';TRAMOS.forEach((t,i)=>[[9,'#fffdf6'],[5,COLOR[i]]].forEach(([w,col])=>{g.lineWidth=w;g.strokeStyle=col;g.beginPath();t.linea.forEach((p,k)=>g[k?'lineTo':'moveTo'](...P(M(p)).slice(0,2)));g.stroke()}));
+ const cosas=[...arboles.map(a=>({y:P(a.p)[2],a})),...ESTACIONES.map(e=>({y:P(M(e.p))[2],e}))].sort((a,b)=>b.y-a.y);zonas=[];
+ for(const{a,e}of cosas)if(a){const[x,y]=P(a.p),[,t]=P(a.p,a.h);g.fillStyle='#5b4229';g.fillRect(x-1,t,2,y-t);g.fillStyle='hsl(105 '+(28+a.tono*22)+'% '+(26+a.tono*18)+'%)';g.beginPath();g.arc(x,t,a.h*.42*esc,0,6.29);g.fill()}
+  else{const[x,y]=P(M(e.p)),ty=y-34;g.strokeStyle='#17130e';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x,ty);g.stroke();zonas.push({x,y:ty,e})}
+ for(const{x,y,e}of zonas){g.fillStyle='#17130e';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,13,0,6.29);g.fill();g.stroke();g.fillStyle='#fff';g.font='700 12px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(e.n,x,y)}
+ if(yo){const[x,y]=P(M(yo));g.fillStyle='#1c6fd0';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(x,y,9,0,6.29);g.stroke();g.fill()}}
+let x0,mov;c.onpointerdown=e=>{x0=e.clientX;mov=0;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(x0==null)return;mov+=Math.abs(e.clientX-x0);ang+=(e.clientX-x0)*.008;x0=e.clientX;pintar()};
+c.onpointerup=e=>{x0=null;if(mov<8){const z=[...zonas].reverse().find(z=>Math.hypot(z.x-e.clientX,z.y-e.clientY)<24);if(z)abrirEstacion(z.e)}};
+document.getElementById('i').onclick=()=>{ang-=.4;pintar()};document.getElementById('d').onclick=()=>{ang+=.4;pintar()};document.getElementById('s').onclick=()=>abrirEstacion(ESTACIONES[0]);
+addEventListener('resize',pintar);pintar();
+window.vista={estacion(){},posicion(p){yo=p;pintar()}};
+</script><script src="nav.js"></script></body></html>
