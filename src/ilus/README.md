@@ -2,7 +2,7 @@
 
 Hoy son **bocetos provisionales en SVG, «por validar»**. La ilustración final los sustituye **reemplazando archivos**
 (más la escala, la caja y los puntos de marca en `manifest.json`). No hay que tocar código.
-Mismo contrato que `../catalogo-direccion/encargo/plan-de-produccion.md` (§4). Las fotos de detalle van aparte, en
+Mismo contrato que `../proyecto/encargo/plan-de-produccion.md` (§4). Las fotos de detalle van aparte, en
 `src/fotos/` (ver `src/fotos/CREDITOS.md` y el README del proyecto), no en esta carpeta.
 
 ## Archivos

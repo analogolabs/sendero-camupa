@@ -1,6 +1,6 @@
 # Catálogo del sendero · reglas para agentes
 
-Proyecto estático (sin servidor, sin dependencias de ejecución). Lee `README.md` y `../catalogo-direccion/` (UX y diseño) antes de cambiar nada.
+Proyecto estático (sin servidor, sin dependencias de ejecución). Lee `README.md` y `../proyecto/diseno/` (UX y diseño) antes de cambiar nada.
 
 ## Roles
 - **coordinador** (`.claude/agents/coordinador.md`): ordena el `BACKLOG.md`, delega, revisa, valida y publica. Único que hace push.

@@ -2,7 +2,7 @@
 
 Sitio **estático** (HTML, CSS y JS nativos; sin servidor, sin dependencias de ejecución). Funciona en móvil, tablet y
 escritorio, en español, inglés y alemán, y **sin señal** una vez guardado (PWA). Dirección de diseño: «El pliego» en versión sobria
-(ver `../catalogo-direccion/`). Por ahora la interfaz no lleva logos ni créditos institucionales.
+(ver `../proyecto/diseno/`). Por ahora la interfaz no lleva logos ni créditos institucionales.
 
 ## Usar en local
 
@@ -46,7 +46,7 @@ Cualquier otro hosting estático sirve igual (Cloudflare Pages, Netlify): public
 
 **Besley** (títulos y nombres científicos) y **Atkinson Hyperlegible Next** (lectura e interfaz, diseñada para baja
 visión). Ambas OFL 1.1, alojadas en `src/fonts/` con su licencia; 110 KB. Se eligieron entre las parejas investigadas en
-`../catalogo-direccion/tipografia/` (T2·4 / T1·2): la clarendon conserva la calidez de la versión anterior y la palo seco
+`../archivo/exploraciones/tipografia/` (T2·4 / T1·2): la clarendon conserva la calidez de la versión anterior y la palo seco
 se lee al sol. Su cero lleva barra: es un rasgo de Atkinson.
 
 El texto **en lengua propia** usa `fonts/propia.woff2`, un subconjunto de Gentium Book Plus (OFL; renombrado
@@ -81,7 +81,7 @@ autorización). En la ficha se muestran las listadas en `reconocer`; la de cada 
 
 ## Agregar saberes y voces
 
-**Antes**: taller y ficha de saberes (`../catalogo-direccion/encargo/ficha-de-saberes.md`). Nada se inventa, no se usan
+**Antes**: taller y ficha de saberes (`../proyecto/encargo/ficha-de-saberes.md`). Nada se inventa, no se usan
 voces sintéticas y **no se guarda en el repositorio nada sin autorización ni saberes sagrados o reservados** (si el
 repositorio se publica, todo lo que contiene queda a la vista, aunque la web no lo muestre).
 
