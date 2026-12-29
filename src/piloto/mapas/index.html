@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Versiones del mapa · Sendero Camupa</title><link rel="stylesheet" href="comun.css">
+<style>body{height:auto;padding:24px 16px}main{max-width:900px;margin:auto}ul{list-style:none;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}li{border:1px solid #17130e22;border-radius:14px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px}li p{margin:0;flex:1}li img{width:100%;height:170px;object-fit:cover;border-radius:8px;background:#eee}table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #17130e22;padding:8px 6px;text-align:left;vertical-align:top}.t{overflow-x:auto}</style></head><body><main>
+<h1>Mapa del sendero: versiones para comparar</h1><p>Todas leen los mismos datos. En 1 a 4 y en la 6 puedes <strong>iniciar el recorrido</strong> con GPS o tocar <strong>Simular</strong> para probarlo desde donde estés. Las estaciones son provisionales y los dos tramos aún no están unidos.</p>
+<ul>
+<li><img src="vistas/1-plano.png" alt=""><h2>1 · Plano ilustrado</h2><p>Dibujo propio, sin mapa de fondo. SVG sin librerías.</p><a class="boton" href="1-plano.html">Abrir</a></li>
+<li><img src="vistas/2-mapa2d.png" alt=""><h2>2 · Mapa 2D</h2><p>Satélite, calles o relieve. Leaflet.</p><a class="boton" href="2-mapa2d.html">Abrir</a></li>
+<li><img src="vistas/3-satelite3d.png" alt=""><h2>3 · Satélite 3D</h2><p>Vista inclinada con vuelo por las estaciones. MapLibre.</p><a class="boton" href="3-satelite3d.html">Abrir</a></li>
+<li><img src="vistas/4-maqueta.png" alt=""><h2>4 · Maqueta</h2><p>Isométrica y giratoria, con árboles decorativos. Canvas sin librerías.</p><a class="boton" href="4-maqueta.html">Abrir</a></li>
+<li><img src="vistas/5-proveedores.png" alt=""><h2>5 · Proveedores lado a lado</h2><p>El mismo recorrido sobre distintas imágenes y mapas, sincronizados.</p><a class="boton" href="5-proveedores.html">Abrir</a></li>
+<li><img src="vistas/6-relieve.png" alt=""><h2>6 · Maqueta con relieve</h2><p>Terreno en 3D con elevaciones reales, satélite o curvas de nivel. WebGL sin librerías.</p><a class="boton" href="6-relieve.html">Abrir</a></li>
+</ul>
+<div class="t"><table><tr><th></th><th>Sin señal</th><th>Imagen real</th><th>Librería</th><th>Qué habría que hacer para publicarlo</th></tr>
+<tr><th>1 · Plano</th><td>Sí</td><td>No</td><td>Ninguna</td><td>Integrarlo al catálogo y afinar la ilustración</td></tr>
+<tr><th>2 · 2D</th><td>No, tal como está</td><td>Sí</td><td>Leaflet</td><td>Acordar un proveedor de teselas; los servidores de OSM y Esri tienen condiciones de uso</td></tr>
+<tr><th>3 · 3D</th><td>No, tal como está</td><td>Sí</td><td>MapLibre (la del piloto actual)</td><td>Lo mismo, y probar en un Android de gama baja</td></tr>
+<tr><th>4 · Maqueta</th><td>Sí</td><td>No</td><td>Ninguna</td><td>Relieve y árboles reales si se quiere fidelidad</td></tr><tr><th>6 · Relieve</th><td>No</td><td>Sí</td><td>Ninguna</td><td>Elevación más fina si se consigue; probar en un Android de gama baja</td></tr></table></div>
+</main></body></html>

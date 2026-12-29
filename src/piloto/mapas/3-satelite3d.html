@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Satélite 3D · Sendero Camupa</title><link rel="stylesheet" href="comun.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css"><style>#m{position:fixed;inset:0}.vuelo{position:fixed;z-index:999;left:10px;bottom:34px;box-shadow:0 4px 16px #0003}</style></head><body><div id="m"></div>
+<div class="barra"><a class="boton" href="index.html">Versiones</a><span class="etiqueta">Estaciones provisionales · los tramos aún no están unidos</span></div>
+<script src="datos.js"></script><script src="comun.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script>
+const caja=new maplibregl.LngLatBounds();TODOS.forEach(p=>caja.extend(p));
+const m=new maplibregl.Map({container:'m',bounds:caja,fitBoundsOptions:{padding:innerWidth<600?20:60},pitch:60,bearing:-20,maxPitch:75,maxZoom:20,style:{version:8,sources:{
+ sat:{type:'raster',tiles:['https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagen: Esri, Vantor, Earthstar Geographics'},
+ dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:13,attribution:'Relieve: Terrain Tiles (AWS)'},
+ t:{type:'geojson',data:{type:'FeatureCollection',features:F.filter(f=>f.properties.tipo==='tramo')}}},
+ layers:[{id:'sat',type:'raster',source:'sat'},{id:'halo',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':9}},
+ {id:'linea',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','tramo'],1,COLOR[0],COLOR[1]],'line-width':5}}],terrain:{source:'dem',exaggeration:1.5}}});
+m.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+let paso=null;const ir=e=>m.easeTo({center:e.p,zoom:18.5,pitch:65,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1600});
+ESTACIONES.forEach(e=>{const b=document.createElement('button');b.className='est';b.textContent=e.n;b.setAttribute('aria-label','Estación '+e.n);b.onclick=ev=>{ev.stopPropagation();abrirEstacion(e);ir(e)};new maplibregl.Marker({element:b}).setLngLat(e.p).addTo(m)});
+let yo;window.vista={estacion:ir,posicion(p,seguir){if(!yo){const d=document.createElement('div');d.className='yo';yo=new maplibregl.Marker({element:d})}yo.setLngLat(p).addTo(m);if(seguir)m.easeTo({center:p,zoom:18,pitch:60,duration:280,easing:t=>t})}};
+</script><script src="nav.js"></script></body></html>
